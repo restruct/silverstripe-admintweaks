@@ -5,7 +5,6 @@ namespace Restruct\Silverstripe\AdminTweaks\Extensions {
 
     use SilverStripe\CMS\Controllers\RootURLController;
     use SilverStripe\CMS\Model\SiteTree;
-    // use SilverStripe\CMS\Model\SiteTreeExtension; // unused, and removed in SS6 (all extension bases are now Extension)
     use SilverStripe\Control\Controller;
     use SilverStripe\Control\Director;
     use SilverStripe\Core\Extension;
@@ -105,19 +104,9 @@ namespace Restruct\Silverstripe\AdminTweaks\Extensions {
 
         public function RequireCustomTemplatedCSS($template)
         {
-//            $template = SSViewer::fromString($template);
-//            $result = $template->process($this->owner);
             $result = $this->renderInlineTemplate($template);
             Requirements::customCSS($result);
         }
-
-//        public function RequireThemeRelativeJS($pathrelativetotheme)
-//        {
-//            $themes = SSViewer::get_themes();
-////            Debug::show($themes);
-//            $themedir = SSViewer::current_theme();
-//            Requirements::javascript("themes/$themedir/$pathrelativetotheme");
-//        }
 
         /**
          * Render an inline template string against the owner. SS6 removed SSViewer::fromString() (#150);
@@ -141,8 +130,6 @@ namespace Restruct\Silverstripe\AdminTweaks\Extensions {
         {
             $template = str_replace('<script>', '', $template);
             $template = str_replace('</script>', '', $template);
-//            $template = SSViewer::fromString($template);
-//            $result = $template->process($this->owner);
             $result = $this->renderInlineTemplate($template);
             Requirements::customScript($result);
         }
@@ -153,12 +140,9 @@ namespace Restruct\Silverstripe\AdminTweaks\Extensions {
         {
             $loader = ThemeResourceLoader::inst();
             $themes = SSViewer::get_themes();
-            //Debug::show($themes);
-            //$themedir = SSViewer::current_theme();
             $themedir = 'themes';// SSViewer::current_theme();
             $file = "themes/$themedir/$pathrelativetotheme";
 
-            //$to_combine = [ $file ];
             $to_combine = [
                 $loader->findThemedResource($pathrelativetotheme, $themes),
             ];
@@ -206,14 +190,6 @@ namespace Restruct\Silverstripe\AdminTweaks\Extensions {
             }
 
             return $chars;
-
-//            $chars = new ArrayList();
-//            //array_combine(range('A','Z'),range('A','Z'))
-//            foreach ( range('a', 'z') as $char ) {
-//                $chars->add([ 'Char' => $char ]);
-//            }
-//
-//            return $chars;
         }
 
         ///// DESCENDANTS, ALLOW CREATING RELATIONS TO UNPUBLISHED CHILDREN FROM (NESTED) LISTS:

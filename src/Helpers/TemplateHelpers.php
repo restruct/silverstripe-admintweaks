@@ -56,7 +56,6 @@ class TemplateHelpers
         $svgStr = str_replace("\n", '', $svgStr);
 
         // just always base64 escape to circumvent issues with svg-in-html-attribute (eg '"'s)
-//        return $Base64 ? "data:image/svg+xml;base64,".base64_encode($svgStr) : "data:image/svg+xml;utf8,{$svgStr}";
         return $DataUriBase64 ? "data:image/svg+xml;base64,".base64_encode($svgStr) : DBHTMLVarchar::create()->setValue($svgStr);
     }
 

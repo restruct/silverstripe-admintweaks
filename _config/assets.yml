@@ -6,9 +6,6 @@ SilverStripe\Assets\File:
     - Restruct\Silverstripe\AdminTweaks\Extensions\FileLocalPathExtension
 
 SilverStripe\Core\Injector\Injector:
-#  Intervention\Image\ImageManager:
-#    constructor:
-#      - { driver: imagick }
   SilverStripe\Assets\Image_Backend:
     properties:
       Quality: 90
@@ -22,19 +19,6 @@ SilverStripe\Core\Injector\Injector:
 # with the 1.0 release: TheWebmen\WebpImages\Assets\WebpGenerator up to v0.8 (SS4),
 # WeDevelop\WebpImages\WebpGenerator from 1.0 (SS4) and 2.x (SS5). Gating on the class works for
 # either package name and only sets the properties on the class that is actually installed.
-# old:
-#---
-#Name: admintweaks-assets-webp
-#Only:
-#  moduleexists: 'webmen/silverstripe-webp-images'
-#---
-# The v0.x (TheWebmen namespace) releases require silverstripe/cms ^4, so they cannot be installed on
-# this Silverstripe 6 line; kept commented as the record of what the fragment used to target.
-#SilverStripe\Core\Injector\Injector:
-#  TheWebmen\WebpImages\Assets\WebpGenerator:
-#    properties:
-#      enabled: true
-#      quality: 80
 # As of 2026-10 the newest release (2.0.1) requires silverstripe/cms ^5, so there is no SS6 version
 # yet; this fragment activates once a release with this class installs on SS6.
 ---

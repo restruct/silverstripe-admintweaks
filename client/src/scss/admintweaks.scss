@@ -85,15 +85,7 @@ h1, h2, h3, h4, h5,
 label,
 .field input.text, .field select, .field textarea, .form-control {
   color: #43536d;
-  //color: black;
 }
-
-
-//// Fix Tagfield multiple spacing
-//.multiple .Select--multi .Select-value {
-//  margin-left: 3px;
-//  margin-top: 3px;
-//}
 
 
 // Uploadfield thumbnails with transparent bg
@@ -103,11 +95,9 @@ label,
     width: 60px;
     height: 60px;
     position: absolute;
-    //background-color: white;
     // Lightened from #999999 (admintweaks#44): the checkerboard sits behind transparent
     // thumbnails, and at #999 against the %23aaaaaa squares the contrast was heavy enough to
     // read as part of the image rather than as "this area is transparent".
-    //background-color: #999999;
     background-color: #cccccc;
     background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 8 8" fill="%23aaaaaa"><rect width="4" height="4" x="0" y="0" /><rect width="4" height="4" x="4" y="4" /></svg>');
   }
@@ -181,10 +171,6 @@ label,
 
 // Fix editablecolumns enlarging GridField rows
 // Was input-only; selects, checkboxes and option sets kept Bootstrap's form spacing (#114)
-//.grid-field.ss-gridfield-editable input.editable-column-field {
-//  margin-top: -.6rem !important;
-//  margin-bottom: -.6rem !important;
-//}
 .grid-field.ss-gridfield-editable {
   // Align cells on their first line: a multi-line cell (option set, wrapped link) no longer pulls the
   // single-line fields of its row down to its middle
@@ -491,7 +477,6 @@ input[type="checkbox"].toggle-switch,
 // The SVG page icons moved to admintweaks-page-icons.scss, a stylesheet of its own that
 // LeftAndMainExtension only requires while `page_icons` is on (the opt-out). The bi-* glyph styling
 // below stays here: a page type that picks a Bootstrap Icons class keeps its glyph either way.
-//@import "page-icons-svg";
 @import "page-icon-selector";
 
 // A page type's own Bootstrap Icons class (#108), eg `cms_icon_class: 'bi-briefcase'`, beats the
@@ -706,9 +691,7 @@ a.action[class^="bi-"]:before {
   // the login status; ours lay out by flex instead
   // The badge is excluded (admintweaks#82): `.at-system-switcher .at-system-switcher__toggle span` is (0,2,1)
   // and beat the badge's own `.at-system-switcher .at-system-switcher__env` padding (0,2,0), leaving it flush
-  // against its left border in the expanded menu. old:
-  //.at-system-switcher__toggle span,
-  //.at-system-switcher__name span {
+  // against its left border in the expanded menu.
   .at-system-switcher__toggle span:not(.at-system-switcher__env),
   .at-system-switcher__name span:not(.at-system-switcher__env) {
     padding-left: 0;

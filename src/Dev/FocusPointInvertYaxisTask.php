@@ -44,14 +44,6 @@ class FocusPointInvertYaxisTask
             return Command::SUCCESS;
         }
 
-        // Safety net
-        // The guard above already returns on a missing column, so this second check could never
-        // fire. Left commented rather than deleted: it records the intended "did you run dev/build?"
-        // diagnostic, which the early return above now covers by reporting instead of throwing.
-//        if (!isset($fields["FocusPointY"])) {
-//            throw new \Exception("$imageTable table does not have \"FocusPointY\" fields. Did you run dev/build?");
-//        }
-
         // Update all Image tables
         $imageTables = [
             $imageTable,
@@ -67,7 +59,6 @@ class FocusPointInvertYaxisTask
                 // IDENTIFIER - but 'FocusPointY' is a string literal in every MySQL mode, and
                 // 'FocusPointY' * -1 evaluates to 0. The previous single-quoted form therefore
                 // zeroed every focus point instead of inverting it.
-                //        ->assignSQL('FocusPointY', "'FocusPointY' * -1")
                 SQLUpdate::create("\"$imageTable\"")
                     ->assignSQL('FocusPointY', '"FocusPointY" * -1')
                     ->execute();

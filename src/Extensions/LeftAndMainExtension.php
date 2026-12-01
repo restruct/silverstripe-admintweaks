@@ -29,7 +29,6 @@ class LeftAndMainExtension extends Extension
      *   true  - always load it.
      *   false - never load it (eg a site that serves the font itself under its own CSP).
      */
-    //private static bool $include_bootstrap_icons = false;
     private static ?bool $include_bootstrap_icons = null;
 
     # CDN URL for the full Bootstrap Icons CSS (font + all icon classes)
@@ -90,7 +89,6 @@ class LeftAndMainExtension extends Extension
      * instead (AdminController::init()), so under the old name `include_bootstrap_icons: true`
      * silently loaded nothing on 4.x (found with #108).
      */
-    //public function init(): void
     public function onInit(): void
     {
         $includeBootstrapIcons = $this->getOwner()->config()->get('include_bootstrap_icons');
@@ -98,7 +96,6 @@ class LeftAndMainExtension extends Extension
         if ($includeBootstrapIcons === null) {
             $includeBootstrapIcons = static::pageTypesUseBootstrapIcons();
         }
-        //if ($this->getOwner()->config()->get('include_bootstrap_icons')) {
         if ($includeBootstrapIcons) {
             $cdnUrl = $this->getOwner()->config()->get('bootstrap_icons_cdn_url');
             Requirements::css($cdnUrl);

@@ -126,7 +126,6 @@ class SelectiveLumberjackTest extends SapphireTest
         # admintweaks#105 changed the first half on purpose: the edit controller's TREE actions are
         # filtered now (testFiltersTheTreeOnThePageEditScreen), its form actions still are not
         # (testDoesNotFilterTheEditFormItself). A non-CMS controller stays unfiltered.
-//        $this->assertFalse($this->shouldFilterOn(CMSPageEditController::class, 'treeview'));
         $this->assertFalse($this->shouldFilterOn(Controller::class, 'treeview'));
     }
 }

@@ -11,7 +11,6 @@
 @import "page-icon-selector";
 
 // Page icon container styles
-//li.jstree-leaf > a .jstree-pageicon, .page-icon {
 #{$page-icon-selector} {
   line-height: 1.25rem;
   height: 1.2rem !important;
@@ -28,14 +27,12 @@
   @include page-icon-svg('page');
 
   // Hide any :before content (legacy cleanup)
-  //&:before { content: none !important; }
   // ...except a Bootstrap Icons glyph a page type picked itself via `cms_icon_class: 'bi-*'`
   // (#108): the stylesheet's own `.bi-*:before` rule draws it, see the bi-* rule in admintweaks.scss.
   &:not([class*=" bi-"]):not([class^="bi-"]):before { content: none !important; }
 }
 
 // Page type icons - using SVG backgrounds
-//li.jstree-leaf > a .jstree-pageicon, .page-icon {
 #{$page-icon-selector} {
   &[class*="Page"], &[class*="SiteTree"] { @include page-icon-svg('page'); }
   &[class*="HomePage"], &.homepage { @include page-icon-svg('home'); }

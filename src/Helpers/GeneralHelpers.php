@@ -58,12 +58,6 @@ class GeneralHelpers
 
         if(!$insertAfter){
             $fields->findOrMakeTab($tabPath, $tabTitle);
-//        } else {
-//            $fields->insertAfter('Main',
-//                Tab::create($tabName, $tabTitle),
-//                true
-//            );
-//        }
             return;
         }
 
@@ -260,19 +254,12 @@ class GeneralHelpers
         $tempFilePath = null;
 
         // Create pointer to (temp) local file
-//        if(strpos($filePathOrUrl, 'file:')===0) {
-//            $localFilePath = '/' . str_replace(['file:///', 'file://', 'file:/', 'file:'], '', $filePathOrUrl);
-//        } elseif (is_file($filePathOrUrl)) {
-//            $localFilePath = $filePathOrUrl;
-//        } else {
         if ($resolvedLocalPath !== null) {
             # Read the resolved path, not the caller's string, so what was checked is what is read
             $localFilePath = $resolvedLocalPath;
         } else {
             # Download URL to temp file — pass path string (not handle) so Guzzle manages open/close
-//            $client = new Client();
             $tempFilePath = tempnam(sys_get_temp_dir(), 'asset');
-//            $client->request('GET', $filePathOrUrl, ['sink' => $tempFilePath]);
             # The URL is often caller-supplied: OutboundUrlGuard allows http(s) to public addresses
             # only, pins the checked address and validates every redirect hop (admintweaks#139).
             # Bounded by the same timeouts as perform_http_request(), Guzzle's own are unlimited.
@@ -349,12 +336,7 @@ class GeneralHelpers
         ];
 
         try {
-//            $client = new Client();
             // Making Guzzle requests: https://docs.guzzlephp.org/en/stable/
-//            $options['on_stats'] = function (TransferStats $stats) use (&$effectiveUrl) {
-//                $effectiveUrl = $stats->getEffectiveUri();
-//            };
-//            $response = $client->request($reqMethod, $reqUrl, $options);
             # Destination checks, address pinning and per-hop redirect validation (admintweaks#139).
             # A rejected URL throws OutboundUrlRejectedException, which is not a GuzzleException and
             # so reaches the caller as is.
@@ -368,7 +350,6 @@ class GeneralHelpers
             'body' => $response->getBody()->getContents(),
             'statuscode' => $response->getStatusCode(),
             'requesturl' => $reqUrl,
-//            'effectiveurl' => $effectiveUrl,
             'effectiveurl' => $reqUrl, // maintain array key for compatibility (but just fill with requested URL instead)
         ];
     }

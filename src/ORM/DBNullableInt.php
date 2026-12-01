@@ -18,7 +18,6 @@ class DBNullableInt extends \SilverStripe\ORM\FieldType\DBInt
         $parts = [
             'datatype' => 'int',
             'precision' => $this->precision,
-//            'null' => 'not null',
             'default' => null,
             'arrayValue' => $this->arrayValue
         ];

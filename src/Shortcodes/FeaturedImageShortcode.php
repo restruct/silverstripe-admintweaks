@@ -9,7 +9,6 @@ namespace Restruct\Silverstripe\AdminTweaks\Shortcodes {
     use SilverStripe\Forms\FieldList;
     use SilverStripe\Forms\TextField;
     use SilverStripe\ORM\DataObject;
-    // use SilverStripe\View\SSViewer; // SSViewer::fromString() is gone in SS6 (#150)
     use SilverStripe\Core\Injector\Injector;
     use SilverStripe\View\TemplateEngine;
     use SilverStripe\View\ViewLayerData;
@@ -40,7 +39,6 @@ namespace Restruct\Silverstripe\AdminTweaks\Shortcodes {
          */
         public function singular_name()
         {
-//            return _t('PROJECT.FeaturedImageShortcode', 'Pagina afbeelding van huidige pagina invoegen');
             # Module-namespaced key, English default; the old key belonged to a project (admintweaks#145)
             return _t(self::class . '.SINGULARNAME', 'Featured image of the current page');
         }
@@ -72,8 +70,6 @@ namespace Restruct\Silverstripe\AdminTweaks\Shortcodes {
             $size = isset($attrs['size']) && $attrs['size']=='full' ? '1000, 600' : '640, 480';
             /** @var Image $featImg */
             if ( $featImg = $ctrl->FeaturedImage() ) {
-//                return '<div class="image">' . $featImg->Fill(640, 500)->forTemplate() . '</div>';
-//                return $featImg->renderWith(SSViewer::fromString('<div class="image"><% if $CroppedFill('.$size.') %>$CroppedFill('.$size.')<% else %>$Fill('.$size.')<% end_if %></div>'));
                 # SS6 removed SSViewer::fromString() (#150): render the inline template through the injected
                 # TemplateEngine, as SSViewer itself does, with the model wrapped in ViewLayerData.
                 return Injector::inst()->create(TemplateEngine::class)->renderString(
@@ -82,30 +78,5 @@ namespace Restruct\Silverstripe\AdminTweaks\Shortcodes {
                 );
             }
         }
-
-//        /**
-//         * Return a link to an image to be displayed as a placeholder in the editor
-//         *
-//         * @param array $attributes the list of attributes of the shortcode
-//         * @return String
-//         **/
-//        public function getShortcodePlaceHolder($attributes)
-//        {
-////            $text = $this->Title;
-////            if (isset($attributes['Style'])) {
-////                $text .= ' (' . $attributes['Style'] . ')';
-////            }
-//
-//            $params = array(
-//                'txt' => 'Placeholder',
-//                'w' => '400',
-//                'h' => '200',
-//                'txtsize' => '27',
-//                'bg' => '000000',
-//                'txtclr' => 'cccccc'
-//            );
-//
-//            return 'https://placeholdit.imgix.net/~text?' . http_build_query($params);
-//        }
     }
 }

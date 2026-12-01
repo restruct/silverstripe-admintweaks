@@ -33,12 +33,6 @@ class SelectiveLumberjack extends Lumberjack
     {
         $controller = Controller::curr();
 
-        # The controller serving admin/pages: CMSPagesController up to Silverstripe 5, CMSMain itself
-        # on Silverstripe 6, which removed CMSPagesController (admintweaks#62). Without this the
-        # comparison was always false on SS6 and nothing was ever filtered. An exact class match, as
-        # before, so the page edit controller (a CMSMain subclass) stays unfiltered on every major.
-//        $pagesControllerClass = class_exists(CMSPagesController::class) ? CMSPagesController::class : CMSMain::class;
-
         # Any CMSMain (admintweaks#105): once a page is open in the editor the tree is loaded again
         # from admin/pages/edit/treeview and getsubtree, served by CMSPageEditController. On SS6
         # that tree listed the hidden children, because Hierarchy::getChildrenForTree() reads
@@ -47,8 +41,6 @@ class SelectiveLumberjack extends Lumberjack
         # form itself and the listview unfiltered, which the exact match was meant to protect.
         # instanceof is also false for null: on SS6 CLI (sake db:build, tasks, jobs) there is no
         # current controller, and get_class(null) threw a TypeError.
-//        return get_class($controller) === CMSPagesController::class
-//        return get_class($controller) === $pagesControllerClass
         return $controller instanceof CMSMain
             // DON'T filter listview, after all, that's what its for (to show large sets of pages)
             // Original list: 'index', 'show', 'treeview', 'listview', 'getsubtree'
@@ -67,20 +59,9 @@ class SelectiveLumberjack extends Lumberjack
         if(!count($hidden)) {
             return $lumberJacked;
         }
-//            var_dump($lumberJacked);
-        //array (
-        //  'App\\Pages\\ProductPage' => 'App\\Pages\\ProductPage',
-        //)
         foreach ($hidden as $classPath){
             $lumberJacked[$classPath] = $classPath;
-//                $class = str_replace("\\\\", "\\", $classPath);
-//                $lumberJacked[$class] = $class;
         }
-//            var_dump($lumberJacked);
-        //array (
-        //  'App\\Pages\\ProductPage' => 'App\\Pages\\ProductPage',
-        //)
-//            die();
 
         return $lumberJacked;
     }

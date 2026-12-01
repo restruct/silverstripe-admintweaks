@@ -1,15 +1,3 @@
-# Fix long strings in e-mails being split over multiple lines with default encoding 'quoted-printable'
-# (alternative 'base64' works OK as well, 'plain' equals no special encoding/quoting, eg plaintext which seems to work just fine)
-# NOTE: 'plain' is not valid, the only valid type are: Content-Transfer-Encoding := "BASE64" / "QUOTED-PRINTABLE" / "8BIT"   / "7BIT" / "BINARY"
-# 2026-10-22, old: dead config, kept as a record (admintweaks#90). default_message_encoding was a
-# config of the SS3 Mailer class. In SS4 Mailer became an interface without it (SwiftMailer has no
-# encoding config either) and SS5/SS6 have no Mailer class at all (Symfony Mailer), so this key has
-# had no effect on any line this module supports. There is no SS4-only class to gate it on that
-# would make it do anything.
-#SilverStripe\Control\Email\Mailer:
-#  default_message_encoding: 'base64'
-
-
 # Email config: system email sender
 # NOTE: moved/duplicated in _config.php since BACKTICKS ENV VARS are only supported via Injector and Email doesn't use injector
 ---
@@ -23,7 +11,6 @@ Only:
 ---
 SilverStripe\Core\Injector\Injector:
   SilverStripe\Control\Email\Email:
-  #  admin_email: ''
     admin_email:
       '`APP_SYSTEM_EMAIL_ADDRESS`': '`APP_SYSTEM_EMAIL_SENDER`'
 
@@ -36,7 +23,6 @@ After:
   - '#queuedjobsettings'
 Only:
   envvarset:
-#    - APP_LOG_MAIL_SENDER
     - APP_LOG_MAIL_RECIPIENT
 ---
 SilverStripe\Core\Injector\Injector:
@@ -45,39 +31,11 @@ SilverStripe\Core\Injector\Injector:
     # broken/stalled/missing-default-job reports (createReport(): to; only the missing-job mail also uses it
     # as From). Wiring it to APP_LOG_MAIL_SENDER (a no-reply address) since 1c3b176 sent every queue report
     # into a black hole — it must follow the error-mail RECIPIENT.
-#    queued_job_admin_email: '`APP_LOG_MAIL_SENDER`'
     queued_job_admin_email: '`APP_LOG_MAIL_RECIPIENT`'
 
 
-# SMTP mailer config for SS4 (SwiftMailer)
-# On this Silverstripe 6 line, configure SMTP with MAILER_DSN in .env instead
-# (e.g. smtp://user:pass@smtp.example.com:587). SwiftMailer was replaced by Symfony Mailer in
-# SS5 and Swift_SmtpTransport cannot exist here, so the fragment below could never activate;
-# it is kept commented as the record of what the APP_SMTP_* vars used to drive. The SS5/SS4
-# line (branch v3) still ships it live.
-#---
-#Name: admintweaks-smtp-email-transport
-#Only:
-#  classexists: Swift_SmtpTransport
-#  envvarset:
-#    - APP_SMTP_HOST
-#    - APP_SMTP_PORT
-#    - APP_SMTP_ENCRYPTION
-#    - APP_SMTP_USERNAME
-#    - APP_SMTP_PASSWORD
-#---
-#SilverStripe\Core\Injector\Injector:
-#  Swift_Transport:
-#    class: Swift_SmtpTransport
-#    properties:
-#      Host: '`APP_SMTP_HOST`'
-#      Port: '`APP_SMTP_PORT`'
-#      Encryption: '`APP_SMTP_ENCRYPTION`'
-#    calls:
-#      Username: [ setUsername, ['`APP_SMTP_USERNAME`'] ]
-#      Password: [ setPassword, ['`APP_SMTP_PASSWORD`'] ]
-#      AuthMode: [ setAuthMode, ['login'] ]
-
+# SMTP: on this Silverstripe 6 line, configure SMTP with MAILER_DSN in .env
+# (e.g. smtp://user:pass@smtp.example.com:587). The SS4 SwiftMailer fragment lives on branch v3.
 
 # Email error handler — sends error emails via Symfony Mailer with cache-based deduplication.
 # Only activates when ALL env vars below are set. To disable on dev/test,

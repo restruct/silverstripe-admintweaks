@@ -62,27 +62,6 @@ class CacheHelpers
         return Injector::inst()->get(CacheInterface::class . '.appcache');
     }
 
-//    public static function curl_get($requestUrl, $timeout=10)
-//    {
-//        $ch = curl_init();
-////        $headers["Content-Length"] = strlen($postString);
-//        $headers["User-Agent"] = "Curl/1.0";
-//
-//        curl_setopt($ch, CURLOPT_URL, $requestUrl);
-//        curl_setopt($ch, CURLOPT_HEADER, false);
-////        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-//        curl_setopt($ch, CURLOPT_USERAGENT, "Curl/1.0");
-//        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-////		curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-////		curl_setopt($ch, CURLOPT_USERPWD, 'admin:');
-//        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10); // connect timeout unlimited
-//        curl_setopt($ch, CURLOPT_TIMEOUT, $timeout); //timeout in seconds (for whole execution)
-//        $response = curl_exec($ch);
-//        curl_close($ch);
-//
-//        return $response;
-//    }
-
     /**
      * The cache key a response for $reqUrl is stored under.
      *

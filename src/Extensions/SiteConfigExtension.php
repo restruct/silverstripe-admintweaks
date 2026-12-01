@@ -76,14 +76,6 @@ class SiteConfigExtension extends Extension
      */
     private static $enable_browser_color_theme_field = false;
 
-    # 2026-11-18: removed, it was declared but never read: no field, no column (admintweaks#145).
-    # theme_subnav_slots below already covers choosing a sub menu slot, or none.
-//    /**
-//     * @config Allow activation/inclusion of subnav menu in templates
-//     * @var boolean
-//     */
-//    private static $enable_subnav_activation_field = false;
-
     /**
      * @config Enable contact/social media fields?
      * @var boolean
@@ -121,6 +113,7 @@ class SiteConfigExtension extends Extension
      * @var boolean
      */
     private static $theme_subnav_slots = false;
+    # Kept as the example value a project sets to offer these sub menu slots
 //    [
 //        'before', //
 //        'after', //
@@ -204,13 +197,6 @@ class SiteConfigExtension extends Extension
             GeneralHelpers::add_tab_if_not_exists($fields, 'ThemeHTML', _t(__CLASS__ . '.ThemeHTML', 'Thema/HTML'));
             $fields->addFieldsToTab('Root.ThemeHTML', [
 
-                // HTML5 <datalist> tag to provide "autocomplete" for <input>, users will see a dropdown of pre-defined options as they input data
-//                $containerclassField = TextField::create('ThemeContainerClass', _t(__CLASS__ . '.ThemeContainerClass', 'Container type/class'))
-//                    ->setAttribute('list', 'theme_container_class_options'),
-//                LiteralField::create('theme_container_class_options',
-//                    '<datalist id="theme_container_class_options"><option value="' . implode('"><option value="', $containerClassOptions) . '"></datalist>')
-
-                // Switching to regular dropdown instead...
                 $containerclassField = DropdownField::create('ThemeContainerClass', _t(__CLASS__ . '.ThemeContainerClass', 'Container type/class'))
                     ->setSource(array_combine($containerClassOptions, $containerClassOptions)),
             ]);
@@ -222,7 +208,6 @@ class SiteConfigExtension extends Extension
             $translatedSubNavSlotOptions = GeneralHelpers::get_options_translations($subNavSlotOptions, __CLASS__ . '.ThemeSubNavSlot_');
             $fields->addFieldsToTab('Root.ThemeHTML', [
                 $subNavToggleField = DropdownField::create('ThemeSubNavSlot', _t(__CLASS__ . '.ThemeSubNavSlot', 'Locatie submenu'))
-//                    ->setSource(array_combine($subNavSlotOptions, $subNavSlotOptions))
                     ->setSource($translatedSubNavSlotOptions)
                     ->setEmptyString(_t(__CLASS__ . '.ThemeSubNavSlot_none', 'Geen submenu'))
             ]);
