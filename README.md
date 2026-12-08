@@ -29,6 +29,7 @@ per project. For Silverstripe 6 (the 3.x line covers Silverstripe 4 and 5).
 - [Assets and images](#assets-and-images)
 - [Tasks](#tasks)
 - [QueuedJobs](#queuedjobs)
+- [Database connect retry](#database-connect-retry)
 - [Configuration reference](#configuration-reference)
 - [Building the front-end assets](#building-the-front-end-assets)
 - [Tests](#tests)
@@ -88,6 +89,7 @@ apply from then on; the rest is switched on in your project's config.
 | | [Breached passwords refused](#breached-passwords) (Have I Been Pwned) | on live | [Security](docs/security.md#breached-passwords-have-i-been-pwned) |
 | | [`EnforceCMSPermission`](#enforcecmspermission) trait | no | [Security](docs/security.md#enforcecmspermission) |
 | Email | [Error mails](#email-and-error-mails) with request details and deduplication | when env vars are set | [Email and error mails](docs/email-logging.md) |
+| Database | [Connect retry](#database-connect-retry) while the database server restarts | yes, with MySQL/MariaDB | |
 | Templates | [Template helpers](#template-helpers), iterators, image placeholders | yes | [Template helpers](docs/template-helpers.md) |
 | | [SiteConfig fields](#siteconfig-fields) | no | [SiteConfig](docs/siteconfig.md) |
 | | [Cached HTTP requests](#cached-http-requests) | no | [Caching and helpers](docs/caching.md) |
@@ -464,11 +466,71 @@ What this module still does for `symbiote/silverstripe-queuedjobs`: fill
 name the running job in error mails from the queue runner
 ([Email and error mails](docs/email-logging.md#queued-job-reports)).
 
+## Database connect retry
+
+When the database server restarts (an OS library update, a MariaDB upgrade), it is gone for a few
+seconds. A cron run, `sake` command or web request that opens its first connection in that gap
+fails with `mysqli_sql_exception (2002)`, and on a live site that means an error mail and a Sentry
+issue for every site on the server.
+
+On install, the class behind the framework's `MySQLiConnector` service becomes
+`Restruct\Silverstripe\AdminTweaks\ORM\RetryingMySQLiConnector`, which retries the connect, and only
+the connect, while the server is not there:
+
+- Retried: error codes 2002 and 2003 (no server on the socket or port) and 1053 (server shutting
+  down). Never retried: access denied (1045), unknown database (1049), too many connections (1040)
+  or any other error. Those fail at once, as before.
+- Waits start at 0.2 s and double up to 2 s, within a time budget: 30 s in a CLI process, 3 s in a
+  web request. The web budget stays short because a waiting request holds a PHP-FPM worker, and a
+  server that is really down must not fill the pool.
+- Budget used up: the first exception is rethrown unchanged, so a real outage is reported exactly
+  as without this module.
+- Recovered: one line at `notice` level, below the usual error-mail and Sentry levels:
+  `Database connection recovered after 6 attempts (waited 5.0s, 5.0s in all; first error 2002: No such file or directory)`.
+- A query on a connection that is lost mid-run is never retried or replayed: transactions, locks
+  and session state go with the connection. For queued jobs that case belongs to
+  `ReconnectsAfterDbGoneAway` in
+  [restruct/silverstripe-queuedjobs-enhancements](https://github.com/restruct/silverstripe-queuedjobs-enhancements).
+
+Projects on another connector (PostgreSQL, SQLite) are not affected.
+
+```yaml
+Restruct\Silverstripe\AdminTweaks\ORM\RetryingMySQLiConnector:
+  retry_enabled: true
+  retry_budget_cli: 30       # seconds: cron, sake, queue runners
+  retry_budget_web: 3        # seconds: web requests
+  retry_initial_delay: 0.2   # first wait, doubled after each attempt (never below 0.05)
+  retry_max_delay: 2         # longest single wait
+  retry_log_level: notice    # PSR-3 level of the recovery line
+```
+
+With `APP_LOG_MAIL_LEVEL="info"` the recovery line is mailed as well; set `retry_log_level: debug`
+to keep it out of the mail.
+
+**When to turn it off.** Set `retry_enabled: false` when something else already waits for the
+database (a proxy such as ProxySQL in front of it, a container entrypoint that waits for MySQL), or
+when every request must fail fast. To take the class out completely, put the framework class back
+in a block that loads after this module's:
+
+```yaml
+---
+Name: app-no-connect-retry
+After: '#admintweaks-database-connect-retry'
+---
+SilverStripe\Core\Injector\Injector:
+  MySQLiConnector:
+    class: SilverStripe\ORM\Connect\MySQLiConnector
+```
+
+A project that sets its own class for the `MySQLiConnector` service replaces this one and loses the
+retry; extend `RetryingMySQLiConnector` instead to keep it.
+
 ## Configuration reference
 
 ### Applied on install
 
 - `Session.cookie_secure: true`: session cookies over HTTPS only.
+- The first database connect is retried while a MySQL/MariaDB server restarts ([Database connect retry](#database-connect-retry)).
 - UserDefinedForm submissions are not stored by default (`DisableSaveSubmissions`), for GDPR.
 - Image backend quality 90 (`Image_Backend.Quality`).
 - URL segments: `&` becomes `-et-` instead of core's `-and-` (no other replacement changed).
@@ -506,6 +568,8 @@ name the running job in error mails from the queue runner
 | `Restruct\Silverstripe\AdminTweaks\Forms\MinimalEditorConfig` | `minimal_buttons`, `minimal_options` | one toolbar line | [Form fields](docs/form-fields.md#configuration) |
 | `Restruct\Silverstripe\AdminTweaks\Logging\DedupSymfonyMailerHandler` | `dedup_time`, `max_emails_per_window`, `rate_window` | `300`, `20`, `3600` | [Email and error mails](docs/email-logging.md#dedupsymfonymailerhandler) |
 | `Restruct\Silverstripe\AdminTweaks\Logging\EnhancedErrorFormatter` | `format_mode`, `server_vars` | `html`, a list of request keys | [Email and error mails](docs/email-logging.md#enhancederrorformatter) |
+| `Restruct\Silverstripe\AdminTweaks\ORM\RetryingMySQLiConnector` | `retry_enabled`, `retry_budget_cli`, `retry_budget_web` | `true`, `30`, `3` | [Database connect retry](#database-connect-retry) |
+| | `retry_initial_delay`, `retry_max_delay`, `retry_log_level` | `0.2`, `2`, `notice` | [Database connect retry](#database-connect-retry) |
 | `SilverStripe\SiteConfig\SiteConfig` | `enable_*` and theme settings | off | [SiteConfig](docs/siteconfig.md) |
 
 ## Building the front-end assets

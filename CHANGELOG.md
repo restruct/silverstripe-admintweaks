@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **The first database connect is retried while the server restarts** (#160). When MySQL/MariaDB
+  restarts (for example needrestart after an OS library update), a process that opened its first
+  connection in that gap died with `mysqli_sql_exception (2002)` and sent an error mail and a
+  Sentry issue. `RetryingMySQLiConnector` now replaces the framework's `MySQLiConnector` service and
+  retries `connect()` only, on codes 2002, 2003 and 1053 only, for at most 30 s in CLI and 3 s in a
+  web request. When the budget is used up the original exception is rethrown unchanged; a recovered
+  connect logs one `notice` line. Failed queries are never retried. Configurable and switchable
+  off: see [Database connect retry](README.md#database-connect-retry).
+
 ## 4.12.3 (2026-11-23)
 
 ### Fixed

@@ -1,0 +1,23 @@
+# Retry the initial database connect while the server restarts (#160).
+#
+# Swaps the class behind the framework's `MySQLiConnector` Injector service (framework
+# _config/database.yml, block `databaseconnectors`; same service name on Silverstripe 4, 5 and 6)
+# for a subclass that retries connect() only. Merged after the framework block, so the service keeps
+# its `type: prototype`. Projects that use another connector (PDO on Silverstripe 4, PostgreSQL,
+# SQLite) never create this service and are not affected.
+#
+# To turn the retry off in a project, either set
+#   Restruct\Silverstripe\AdminTweaks\ORM\RetryingMySQLiConnector:
+#     retry_enabled: false
+# or put the framework class back (in a block with After: '#admintweaks-database-connect-retry'):
+#   SilverStripe\Core\Injector\Injector:
+#     MySQLiConnector:
+#       class: SilverStripe\ORM\Connect\MySQLiConnector
+---
+Name: admintweaks-database-connect-retry
+After:
+  - '#databaseconnectors'
+---
+SilverStripe\Core\Injector\Injector:
+  MySQLiConnector:
+    class: Restruct\Silverstripe\AdminTweaks\ORM\RetryingMySQLiConnector
