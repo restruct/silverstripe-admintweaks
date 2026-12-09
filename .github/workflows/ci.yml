@@ -30,14 +30,12 @@ jobs:
             testing: '^3'
             queuedjobs: '^5'
             lumberjack: '^3'
-          # SS4 on 4.13, the last minor. PHP 8.1 only: SS4 itself goes down to 7.4, but this
-          # branch already uses PHP 8 syntax (a `static` return type), so 7.4 cannot load it.
-          - silverstripe: '4'
-            php: '8.1'
-            recipe: '^4.13'
-            testing: '^2'
-            queuedjobs: '^4'
-            lumberjack: '^2'
+          # SS4 (4.13, the last minor) had a leg here, on PHP 8.1 only: SS4 itself goes down to
+          # 7.4, but this branch already uses PHP 8 syntax (a `static` return type), so 7.4 cannot
+          # load it. That install/PHPUnit leg is dropped: SS4 is end of life, its releases sit under
+          # advisories that will never be fixed, and with Composer's advisory blocking on (a
+          # standing rule) it cannot resolve. The SS4 line is still checked by the lint job below
+          # (PHP syntax on 8.1, composer validate).
 
     services:
       database:
@@ -77,9 +75,14 @@ jobs:
         # recipe-cms 4 and 5 already include reports (the #54 menu tests) and the TinyMCE
         # editor (the minimal editor config tests, #116).
         #
-        # audit.block-insecure is off for this throwaway host only: SS4 and SS5 are out of
+        # Formerly audit.block-insecure was off for this throwaway host: SS4 and SS5 are out of
         # support and some of their releases carry advisories that will not be fixed, so
-        # Composer 2.9+ refuses to resolve any of them. The module's composer.json is unaffected.
+        # Composer 2.9+ refuses to resolve any of them. No longer: advisory blocking stays ON
+        # (standing rule, also for a throwaway host). SS5 instead uses the restruct SS5 security
+        # forks (patched -pN tags) and the advisory feed that matches them, in this order after
+        # the module's path repository: forks, feed, Packagist without the forked names, no
+        # default Packagist. The block is the one in the README of restruct/ss5-advisories
+        # ("Use it in a project"); keep the two in step. The module's composer.json is unaffected.
         run: |
           mkdir -p app-host
           cd app-host
@@ -104,12 +107,22 @@ jobs:
             "minimum-stability": "dev",
             "prefer-stable": true,
             "config": {
-              "allow-plugins": true,
-              "audit": { "block-insecure": false },
-              "policy": { "advisories": { "block": false } }
+              "allow-plugins": true
             }
           }
           JSON
+          if [ "${{ matrix.silverstripe }}" = "5" ]; then
+            jq '.repositories += (
+                  [ "framework", "versioned", "assets", "userforms", "mfa" ] as $forks
+                  | [ $forks[] | { type: "vcs", url: "https://github.com/restruct/silverstripe-\(.)", only: ["silverstripe/\(.)"] } ]
+                  + [ { type: "composer", url: "https://restruct.github.io/ss5-advisories" },
+                      { type: "composer", url: "https://repo.packagist.org",
+                        exclude: ([ $forks[] | "silverstripe/\(.)" ] + ["silverstripe/cms"]) },
+                      { "packagist.org": false } ]
+                )' composer.json > composer.tmp
+            mv composer.tmp composer.json
+            echo "SS5: restruct security forks + ss5-advisories feed added"
+          fi
           composer update --no-interaction --no-progress
 
       - name: Configure the test suite
@@ -163,7 +176,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The PHP range the CI legs above cover (SS4 and SS5 on 8.1, SS5 up to 8.3).
+        # The PHP range this branch supports (SS4 and SS5 on 8.1, SS5 up to 8.3). This job is
+        # also what checks the SS4 line, now that it has no install/PHPUnit leg above.
         php: ['8.1', '8.3']
     steps:
       - uses: actions/checkout@v7
@@ -173,3 +187,5 @@ jobs:
           coverage: none
       - name: Syntax check every PHP file
         run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: composer.json is valid
+        run: composer validate --strict --no-check-lock
