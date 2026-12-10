@@ -1,0 +1,62 @@
+name: CI
+
+# The 2.x line (branch v2, legacy and unmaintained per the README): Silverstripe 4 only. Modelled on
+# the lint job of v3's workflow (the 3.x line, SS4 and SS5) and the client-bundle job of other restruct
+# modules.
+#
+# No install, PHPUnit or browser job, on purpose: composer.json requires framework ^4 only, and
+# Silverstripe 4 is not installable with Composer's advisory blocking on (a standing rule, never
+# lifted). SS4 is end of life and its releases sit under advisories that will never be fixed, so the
+# resolver refuses every version; the restruct SS5 security forks and the ss5-advisories feed cover
+# SS5 only. What can be checked without an install is checked here: PHP syntax, composer.json, and
+# that the committed client/dist matches client/src.
+
+on:
+  push:
+    branches: [v2]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  client:
+    # client/dist is committed, so it must match client/src: rebuild it with this line's Vite setup
+    # (build-assets.mjs, from yarn.lock) and fail if anything differs.
+    name: Client bundles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install (from yarn.lock)
+        run: yarn install --frozen-lockfile --non-interactive
+      - name: Rebuild and check client/dist is up to date
+        run: |
+          yarn production
+          git diff --exit-code -- client/dist
+          # A file the build writes but git does not track yet is a difference too.
+          test -z "$(git status --porcelain --untracked-files=all -- client/dist)"
+
+  lint:
+    name: Lint PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # composer.json declares no php constraint, so the range is the one of Silverstripe 4.13
+        # (the last SS4 minor): 7.4 to 8.3.
+        php: ['7.4', '8.1', '8.3']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Syntax check every PHP file
+        # php -l exits 0 on a compile-time deprecation, so the output is checked for "Deprecated" too.
+        run: |
+          out=$(find src _config.php _editorconfig-sample.php -name '*.php' -print0 | xargs -0 -n1 php -l 2>&1)
+          echo "$out"
+          ! echo "$out" | grep -qE "Deprecated|Parse error|Fatal error"
+      - name: composer.json is valid
+        run: composer validate --strict --no-check-lock
