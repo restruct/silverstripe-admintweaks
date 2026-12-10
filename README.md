@@ -159,6 +159,15 @@ yarn dev      # unminified, with inline source maps
 yarn watch    # as dev, rebuilding on change
 ```
 
+This build moved from Laravel Mix to Vite. The old commands and their replacements, run in the
+module root (Node `^20.19` or `>=22.12`, the range Vite 8 needs):
+
+| Was (mix) | Now (Vite) | What it does |
+|---|---|---|
+| `yarn prod` / `yarn production` | `yarn build` (`yarn production` still works) | production build into `client/dist` (minified, what gets committed) |
+| `yarn dev` / `yarn development` | `yarn dev` (`yarn development` still works) | development build (unminified, inline source maps) |
+| `yarn watch` | `yarn watch` | rebuild on change |
+
 `build-assets.mjs` runs one Vite build for the stylesheet and one for `admintweaks.js` (an IIFE,
 since the admin loads it as a classic script). Output names and paths are fixed, because
 `_config/admin.yml` loads them by path.
