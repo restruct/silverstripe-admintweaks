@@ -1,6 +1,6 @@
 # Restruct Silverstripe Admin Tweaks module
 
-> **Legacy branch, unmaintained.** This is the Silverstripe 4 line; its last release is 2.4.0. For Silverstripe 4/5 use the `v3` branch (`^3`), for Silverstripe 6 `main` (`^4`). See the version table in the `main` README.
+> **Legacy branch, unmaintained.** This is the Silverstripe 4 line; its last release is 2.4.1 (2.4.0 plus the Vite build of the admin CSS and JS). For Silverstripe 4/5 use the `v3` branch (`^3`), for Silverstripe 6 `main` (`^4`). See the version table in the `main` README.
 
 This module serves as a portable set of small Silverstripe functionality & styling tweaks by Restruct.
 
@@ -145,3 +145,21 @@ i.block-section, button.block-section {
 - JS: Inline gridfieldeditablecolumns datepicker fixes
 - JS: Advanced search toggle for modeladmins
 - Check & improve
+
+## Building the front-end assets
+
+The built CSS and JS in `client/dist/` are committed, so installing the module needs no Node
+tooling. To change them, edit `client/src/` and rebuild with [Vite](https://vite.dev), from a
+checkout of the module (Node `^20.19` or `>=22.12`; the lockfile is `yarn.lock`):
+
+```bash
+yarn install
+yarn build    # minified, what gets committed
+yarn dev      # unminified, with inline source maps
+yarn watch    # as dev, rebuilding on change
+```
+
+`build-assets.mjs` runs one Vite build for the stylesheet and one for `admintweaks.js` (an IIFE,
+since the admin loads it as a classic script). Output names and paths are fixed, because
+`_config/admin.yml` loads them by path.
+
