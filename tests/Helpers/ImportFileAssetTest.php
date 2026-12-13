@@ -270,7 +270,8 @@ class ImportFileAssetTest extends SapphireTest
         $pngFile = tempnam(sys_get_temp_dir(), 'img_') . '.png';
         $img = imagecreatetruecolor(1, 1);
         imagepng($img, $pngFile);
-        imagedestroy($img);
+        # imagedestroy() is a no-op since PHP 8.0 (a GdImage object is freed when it goes out of scope) and deprecated in PHP 8.5.
+        // imagedestroy($img);
 
         try {
             $result = GeneralHelpers::import_file_asset(
