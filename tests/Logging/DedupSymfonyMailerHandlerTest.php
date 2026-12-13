@@ -55,7 +55,8 @@ class DedupSymfonyMailerHandlerTest extends SapphireTest
     private function fire(DedupSymfonyMailerHandler $h, string $message): void
     {
         $m = new \ReflectionMethod($h, 'send');
-        $m->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $m->setAccessible(true);
         $m->invoke($h, "body: $message", [$this->record($message)]);
     }
 

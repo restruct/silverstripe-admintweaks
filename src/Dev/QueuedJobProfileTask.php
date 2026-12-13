@@ -112,7 +112,8 @@ class QueuedJobProfileTask extends BuildTask
         # currentStep is a REAL protected property (see class docblock) — reading it off jobData
         # would silently return 0 and make any job look like it never progresses.
         $stepProp = new \ReflectionProperty(AbstractQueuedJob::class, 'currentStep');
-        $stepProp->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $stepProp->setAccessible(true);
 
         $mb = fn($bytes) => number_format($bytes / 1048576, 1) . 'M';
         $prev = memory_get_usage(true);

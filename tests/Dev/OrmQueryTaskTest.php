@@ -53,7 +53,8 @@ class OrmQueryTaskTest extends SapphireTest
         // The parsing half: two pairs in, two pairs out, and the first is not lost.
         $task = OrmQueryTask::singleton();
         $parse = new \ReflectionMethod($task, 'parsePairs');
-        $parse->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $parse->setAccessible(true);
 
         $parsed = $parse->invoke($task, ['Type=OPL-Vakmodule', 'IsActive=0']);
 
@@ -64,7 +65,8 @@ class OrmQueryTaskTest extends SapphireTest
     {
         $task = OrmQueryTask::singleton();
         $parse = new \ReflectionMethod($task, 'parsePairs');
-        $parse->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $parse->setAccessible(true);
 
         // Split on the FIRST '=' only - a value may legitimately contain more.
         $this->assertSame(
@@ -77,7 +79,8 @@ class OrmQueryTaskTest extends SapphireTest
     {
         $task = OrmQueryTask::singleton();
         $parse = new \ReflectionMethod($task, 'parsePairs');
-        $parse->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $parse->setAccessible(true);
 
         $this->assertSame(
             ['Email:PartialMatch' => 'example'],
