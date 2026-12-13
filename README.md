@@ -539,7 +539,7 @@ On install, the framework's `FileSessionHandler`, `CacheSessionHandler` and `Dat
 Injector services get a subclass each (`Guarded*SessionHandler`) which:
 
 - refuses a malformed id in `validateId()`, by the same rule the framework's `read()` applies
-  (`AbstractSessionHandler::checkSessionID()`), before the parent builds a file path or cache key from it;
+  (`AbstractSessionHandler::checkSessionID()`), before the parent builds a file path from it or looks it up in storage;
 - turns on `session.use_strict_mode` when the handler is created, right before the session starts.
   PHP then asks `validateId()` about the cookie and issues a fresh session id when the answer is no.
   PHP's default is 0, and then `validateId()` is never called.

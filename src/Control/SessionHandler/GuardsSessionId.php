@@ -16,8 +16,8 @@ trait GuardsSessionId
 {
     /**
      * @inheritDoc
-     * A malformed id is refused before the parent sees it: the parent may build a file path or a cache
-     * key from it, which throws for an id containing `..` or `/`.
+     * A malformed id is refused before the parent sees it: FileSessionHandler builds a file path from
+     * it, which throws for an id containing `..`, and the other handlers would look it up in storage.
      */
     public function validateId(#[SensitiveParameter] string $id): bool
     {

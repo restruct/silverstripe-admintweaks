@@ -84,7 +84,7 @@ class SessionIdGuardTest extends SapphireTest
     #[DataProvider('malformedIds')]
     public function testCacheHandlerRefusesMalformedId(string $id): void
     {
-        # Without the guard a `/` in the id is a PSR-16 InvalidArgumentException from has().
+        # The id never reaches the cache: it is refused before the parent's has() lookup.
         $this->assertFalse($this->cacheHandler()->validateId($id));
     }
 
