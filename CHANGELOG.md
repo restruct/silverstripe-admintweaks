@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.32.1 (2026-12-13)
+
+### Fixed
+
+- **PHP 8.5: no more `setAccessible()` deprecation from `dev/tasks/QueuedJobProfileTask`** (#166).
+  `ReflectionProperty::setAccessible()` has had no effect since PHP 8.1 and is deprecated in PHP
+  8.5; the call is commented out (this line requires PHP ^8.1). The same was done for one such
+  call and one `imagedestroy()` in the tests.
+
 ## 3.32.0 (2026-12-08)
 
 ### Added
