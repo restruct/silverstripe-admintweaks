@@ -1,0 +1,29 @@
+# Refuse a malformed session cookie instead of answering it with an HTTP 500 (#162).
+#
+# Since framework 6.1 the session save handlers throw 'Invalid session ID' from read() for a cookie such as
+# `PHPSESSID=abc`. This swaps the class behind each framework handler's Injector service (the service name
+# is the framework class name; Session::getSaveHandler() resolves `Session.save_handler` through it) for a
+# subclass whose validateId() refuses such an id, and which turns on `session.use_strict_mode` so PHP asks.
+# Merged after the framework's `session-handlers` block, so the cache handler keeps its constructor argument.
+# A project that names its own class in SS_SESSION_SAVE_HANDLER_CLASS or Session.save_handler is not
+# affected, and neither is one on PHP's own handler (`Session.save_handler: null`).
+#
+# To turn the guard off in a project, either set
+#   Restruct\Silverstripe\AdminTweaks\Control\SessionHandler\SessionIdGuard:
+#     enabled: false
+# or put the framework classes back (in a block with After: '#admintweaks-session-id-guard'):
+#   SilverStripe\Core\Injector\Injector:
+#     SilverStripe\Control\SessionHandler\FileSessionHandler:
+#       class: SilverStripe\Control\SessionHandler\FileSessionHandler
+---
+Name: admintweaks-session-id-guard
+After:
+  - '#session-handlers'
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Control\SessionHandler\FileSessionHandler:
+    class: Restruct\Silverstripe\AdminTweaks\Control\SessionHandler\GuardedFileSessionHandler
+  SilverStripe\Control\SessionHandler\CacheSessionHandler:
+    class: Restruct\Silverstripe\AdminTweaks\Control\SessionHandler\GuardedCacheSessionHandler
+  SilverStripe\Control\SessionHandler\DatabaseSessionHandler:
+    class: Restruct\Silverstripe\AdminTweaks\Control\SessionHandler\GuardedDatabaseSessionHandler
