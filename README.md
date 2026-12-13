@@ -30,6 +30,7 @@ per project. For Silverstripe 6 (the 3.x line covers Silverstripe 4 and 5).
 - [Tasks](#tasks)
 - [QueuedJobs](#queuedjobs)
 - [Database connect retry](#database-connect-retry)
+- [Malformed session cookies](#malformed-session-cookies)
 - [Configuration reference](#configuration-reference)
 - [Building the front-end assets](#building-the-front-end-assets)
 - [Tests](#tests)
@@ -90,6 +91,7 @@ apply from then on; the rest is switched on in your project's config.
 | | [`EnforceCMSPermission`](#enforcecmspermission) trait | no | [Security](docs/security.md#enforcecmspermission) |
 | Email | [Error mails](#email-and-error-mails) with request details and deduplication | when env vars are set | [Email and error mails](docs/email-logging.md) |
 | Database | [Connect retry](#database-connect-retry) while the database server restarts | yes, with MySQL/MariaDB | |
+| Sessions | [Malformed session cookie](#malformed-session-cookies) gets a new session, not an HTTP 500 | yes | |
 | Templates | [Template helpers](#template-helpers), iterators, image placeholders | yes | [Template helpers](docs/template-helpers.md) |
 | | [SiteConfig fields](#siteconfig-fields) | no | [SiteConfig](docs/siteconfig.md) |
 | | [Cached HTTP requests](#cached-http-requests) | no | [Caching and helpers](docs/caching.md) |
@@ -525,12 +527,61 @@ SilverStripe\Core\Injector\Injector:
 A project that sets its own class for the `MySQLiConnector` service replaces this one and loses the
 retry; extend `RetryingMySQLiConnector` instead to keep it.
 
+## Malformed session cookies
+
+Since framework 6.1 the session save handlers (`FileSessionHandler` by default) throw
+`RuntimeException('Invalid session ID')` when the session cookie does not look like a PHP session id:
+too short, too long, or with characters such as `.` or `/`. Bots and scanners send such cookies
+(`PHPSESSID=abc`), so each of their requests was an HTTP 500, an error mail and a Sentry issue.
+Silverstripe 5 used PHP's own handler and started a new session instead.
+
+On install, the framework's `FileSessionHandler`, `CacheSessionHandler` and `DatabaseSessionHandler`
+Injector services get a subclass each (`Guarded*SessionHandler`) which:
+
+- refuses a malformed id in `validateId()`, by the same rule the framework's `read()` applies
+  (`AbstractSessionHandler::checkSessionID()`), before the parent builds a file path or cache key from it;
+- turns on `session.use_strict_mode` when the handler is created, right before the session starts.
+  PHP then asks `validateId()` about the cookie and issues a fresh session id when the answer is no.
+  PHP's default is 0, and then `validateId()` is never called.
+
+A malformed cookie now gets the page and a new session. A real session keeps its id. Strict mode also
+means a well-formed id the server never issued (or whose session has expired) is replaced by a new one
+rather than adopted: PHP's protection against session fixation.
+
+Not affected: a project on PHP's own handler (`Session.save_handler: null`) and a project that names its
+own handler class in `Session.save_handler` or `SS_SESSION_SAVE_HANDLER_CLASS`. Extend the matching
+`Guarded*SessionHandler`, or use the `GuardsSessionId` trait in your handler (a subclass of the framework's
+`AbstractSessionHandler`) and call
+`SessionIdGuard::enableStrictMode()` from its constructor, to keep the guard.
+
+```yaml
+Restruct\Silverstripe\AdminTweaks\Control\SessionHandler\SessionIdGuard:
+  enabled: true   # false: the framework and PHP decide alone, as without this module
+```
+
+**When to turn it off.** With `enabled: false` the subclasses behave exactly like the framework classes
+and `session.use_strict_mode` is left as php.ini sets it. Distribution php.ini files set it to 0
+explicitly, so the module cannot tell a deliberate 0 from the default: turn the guard off if you need
+strict mode off. To take the classes out completely, put the framework classes back in a block that
+loads after this module's:
+
+```yaml
+---
+Name: app-no-session-id-guard
+After: '#admintweaks-session-id-guard'
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Control\SessionHandler\FileSessionHandler:
+    class: SilverStripe\Control\SessionHandler\FileSessionHandler
+```
+
 ## Configuration reference
 
 ### Applied on install
 
 - `Session.cookie_secure: true`: session cookies over HTTPS only.
 - The first database connect is retried while a MySQL/MariaDB server restarts ([Database connect retry](#database-connect-retry)).
+- A malformed session cookie gets a new session instead of an HTTP 500, with `session.use_strict_mode` on ([Malformed session cookies](#malformed-session-cookies)).
 - UserDefinedForm submissions are not stored by default (`DisableSaveSubmissions`), for GDPR.
 - Image backend quality 90 (`Image_Backend.Quality`).
 - URL segments: `&` becomes `-et-` instead of core's `-and-` (no other replacement changed).
@@ -570,6 +621,7 @@ retry; extend `RetryingMySQLiConnector` instead to keep it.
 | `Restruct\Silverstripe\AdminTweaks\Logging\EnhancedErrorFormatter` | `format_mode`, `server_vars` | `html`, a list of request keys | [Email and error mails](docs/email-logging.md#enhancederrorformatter) |
 | `Restruct\Silverstripe\AdminTweaks\ORM\RetryingMySQLiConnector` | `retry_enabled`, `retry_budget_cli`, `retry_budget_web` | `true`, `30`, `3` | [Database connect retry](#database-connect-retry) |
 | | `retry_initial_delay`, `retry_max_delay`, `retry_log_level` | `0.2`, `2`, `notice` | [Database connect retry](#database-connect-retry) |
+| `Restruct\Silverstripe\AdminTweaks\Control\SessionHandler\SessionIdGuard` | `enabled` | `true` | [Malformed session cookies](#malformed-session-cookies) |
 | `SilverStripe\SiteConfig\SiteConfig` | `enable_*` and theme settings | off | [SiteConfig](docs/siteconfig.md) |
 
 ## Building the front-end assets
