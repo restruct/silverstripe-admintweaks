@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.14.0 (2026-12-13)
+
+### Fixed
+
+- **SS6: a malformed session cookie made every page an HTTP 500** (#162). Since framework 6.1 the
+  session save handlers throw `Invalid session ID` from `read()` for a cookie such as `PHPSESSID=abc`,
+  `..%2F` or `../../etc/passwd`, which bots and scanners send; each such request was a 500 and an error
+  mail. The framework's `FileSessionHandler`, `CacheSessionHandler` and `DatabaseSessionHandler`
+  services now resolve to `Guarded*SessionHandler` subclasses whose `validateId()` refuses a malformed
+  id (by the framework's own `checkSessionID()` rule) before the parent touches it, and which turn on
+  `session.use_strict_mode` so PHP asks and issues a fresh id. Real sessions keep their id; an unknown
+  well-formed id is replaced instead of adopted (strict mode's session fixation defence). On by
+  default, switchable off: see [Malformed session cookies](README.md#malformed-session-cookies).
+  Silverstripe 5 (the v3 line) uses PHP's own handler and is not affected.
+
 ## 4.13.0 (2026-12-08)
 
 ### Added
