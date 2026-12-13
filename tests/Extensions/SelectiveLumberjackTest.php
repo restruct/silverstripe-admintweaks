@@ -50,7 +50,8 @@ class SelectiveLumberjackTest extends SapphireTest
         $controller = $controllerClass::create();
         # Controller::$action is only set while a request is handled; set it as handleAction() would.
         $prop = new ReflectionProperty(Controller::class, 'action');
-        $prop->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $prop->setAccessible(true);
         $prop->setValue($controller, $action);
 
         # pushCurrent() reads the session off the request.
@@ -61,7 +62,8 @@ class SelectiveLumberjackTest extends SapphireTest
         $controller->pushCurrent();
         try {
             $method = new ReflectionMethod(SelectiveLumberjack::class, 'shouldFilter');
-            $method->setAccessible(true);
+            # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+            // $method->setAccessible(true);
             return $method->invoke(new SelectiveLumberjack());
         } finally {
             $controller->popCurrent();
@@ -106,13 +108,15 @@ class SelectiveLumberjackTest extends SapphireTest
         # Found by the #105 browser fixture's re-seed.
         # The test run itself has a controller on the stack: empty it as CLI has it, and put it back.
         $stack = new ReflectionProperty(Controller::class, 'controller_stack');
-        $stack->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $stack->setAccessible(true);
         $saved = $stack->getValue();
         $stack->setValue(null, []);
         try {
             $this->assertNull(Controller::curr(), 'precondition: no current controller');
             $method = new ReflectionMethod(SelectiveLumberjack::class, 'shouldFilter');
-            $method->setAccessible(true);
+            # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+            // $method->setAccessible(true);
             $this->assertFalse($method->invoke(new SelectiveLumberjack()));
         } finally {
             $stack->setValue(null, $saved);

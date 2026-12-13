@@ -106,9 +106,12 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <!-- Warning-to-error escalation is the RUNNER's behaviour and differs by PHPUnit
                major: 9 (SS5) converts warnings by default, 11 (SS6) has no such attribute.
-               failOnWarning is pinned so a warning behaves identically on every leg. -->
+               failOnWarning is pinned so a warning behaves identically on every leg.
+               failOnDeprecation makes a PHP deprecation (E_DEPRECATED) a red run instead of a
+               "D" in the progress line that nobody reads: the PHP 8.5 leg logged 9 of them
+               (ReflectionProperty/ReflectionMethod::setAccessible) while staying green. -->
           <phpunit bootstrap="vendor/silverstripe/framework/tests/bootstrap.php" colors="true"
-                   failOnWarning="true">
+                   failOnWarning="true" failOnDeprecation="true">
               <testsuites>
                   <testsuite name="admintweaks">
                       <directory>vendor/restruct/silverstripe-admintweaks/tests</directory>
