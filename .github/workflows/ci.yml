@@ -25,6 +25,12 @@ jobs:
             php: '8.4'
             recipe: '^6'
             testing: '^4'
+          # The constraint is ^8.3 with no upper bound, so the newest PHP a site runs (8.5)
+          # is tested too.
+          - silverstripe: '6'
+            php: '8.5'
+            recipe: '^6'
+            testing: '^4'
 
     services:
       database:
@@ -151,7 +157,8 @@ jobs:
       fail-fast: false
       matrix:
         # The floor and the ceiling of the module's declared php constraint.
-        php: ['8.3', '8.4']
+        # 8.5 added: ^8.3 has no upper bound and a live site runs 8.5.
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
