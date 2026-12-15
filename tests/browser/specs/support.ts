@@ -46,9 +46,11 @@ export const test = base.extend<{ consoleGuard: void }>({
 
 export { expect };
 
-/** The Silverstripe major under test, from the Playwright project name ("ss5", "ss6"). */
+/** The Silverstripe major under test, from the Playwright project name ("ss5", "ss6", "ss6-xd"). */
 export function majorOf(projectName: string): number {
-    return Number(projectName.replace(/^ss/, ''));
+    // return Number(projectName.replace(/^ss/, ''));
+    // The digits only: a variant target "ss<n>-<variant>" is still major <n> (targets.sh)
+    return Number(projectName.match(/^ss(\d+)/)?.[1]);
 }
 
 /** The GridField of a fixture ModelAdmin. */
