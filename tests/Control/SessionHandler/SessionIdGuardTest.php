@@ -172,8 +172,35 @@ class SessionIdGuardTest extends SapphireTest
         SessionIdGuard::config()->set('enabled', false);
 
         # The framework's own validateId() builds the file path first, so `..` throws there.
-        $this->expectException(InvalidArgumentException::class);
-        $this->openedFileHandler()->validateId('../../etc/passwd');
+        # No longer from framework 6.3.18 on: silverstripe-framework#12131 (merged upstream, from this
+        # module's #162 work) makes the framework's validateId() return false for a malformed id
+        # instead of throwing. So the switched-off guard is checked against what the framework's
+        # handler itself answers for the same id, on whichever framework version is installed.
+        # (From 6.3.18 on both answer false, so for the file handler this no longer tells "off" from
+        # "on"; before 6.3.18 it still does, as the guard answers false where the framework throws.)
+        // $this->expectException(InvalidArgumentException::class);
+        // $this->openedFileHandler()->validateId('../../etc/passwd');
+        $id = '../../etc/passwd';
+        $parent = new FileSessionHandler();
+        $parent->open($this->savePath, 'PHPSESSID');
+
+        $this->assertSame(
+            $this->validateIdOutcome($parent, $id),
+            $this->validateIdOutcome($this->openedFileHandler(), $id),
+            'Switched off, the guarded handler must answer exactly as the framework handler does'
+        );
+    }
+
+    /**
+     * What validateId() did: its return value, or the class of the exception it threw.
+     */
+    private function validateIdOutcome(FileSessionHandler $handler, string $id): string
+    {
+        try {
+            return var_export($handler->validateId($id), true);
+        } catch (InvalidArgumentException $e) {
+            return InvalidArgumentException::class;
+        }
     }
 
     #[RunInSeparateProcess]
