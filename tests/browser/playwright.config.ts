@@ -28,6 +28,16 @@ if (targets.length === 0) {
     );
 }
 
+/** testMatch/testIgnore for a target: a variant's own specs only, or everything but variant specs. */
+function variantSpecs(target: string) {
+    const variant = target.match(/^ss\d+-([a-z0-9]+)$/)?.[1];
+    // "name.<variant>.spec.ts": a second dot-separated part before .spec.ts marks a variant spec
+    const anyVariantSpec = /\.[a-z0-9]+\.spec\.ts$/;
+    return variant
+        ? { testMatch: new RegExp(`\\.${variant}\\.spec\\.ts$`) }
+        : { testMatch: /.*\.spec\.ts/, testIgnore: anyVariantSpec };
+}
+
 export default defineConfig({
     testDir: './specs',
     outputDir: './test-results',
@@ -61,7 +71,11 @@ export default defineConfig({
         },
         {
             name: t.name,
-            testMatch: /.*\.spec\.ts/,
+            // A variant target "ss<n>-<variant>" (targets.sh; e.g. ss6-xd, a host with another
+            // grouped-cms-menu module) runs only the specs written for it, "*.<variant>.spec.ts";
+            // a plain "ss<n>" target runs every spec except those.
+            // testMatch: /.*\.spec\.ts/,
+            ...variantSpecs(t.name),
             dependencies: [`${t.name}-login`],
             use: { baseURL: t.url, storageState: `.auth/${t.name}.json` },
         },

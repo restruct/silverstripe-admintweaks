@@ -44,6 +44,9 @@ const parts = [
             // Fixes for xddesigners/silverstripe-grouped-cms-menu, a file of its own so only sites with
             // that module load it (_config/admin.yml, `Only: moduleexists`, #167)
             'admintweaks-grouped-cms-menu': 'client/src/scss/admintweaks-grouped-cms-menu.scss',
+            // Neutralises symbiote/silverstripe-grouped-cms-menu's menu width and colours, likewise only
+            // for sites with that module (_config/admin.yml, admintweaks-grouped-cms-menu-symbiote-css)
+            'admintweaks-grouped-cms-menu-symbiote': 'client/src/scss/admintweaks-grouped-cms-menu-symbiote.scss',
             // Required by MultivalueSortField itself
             'multivaluesortfield': 'client/src/scss/multivaluesortfield.scss',
             // (Bootstrap Icons are not built here: LeftAndMainExtension loads them from a CDN,

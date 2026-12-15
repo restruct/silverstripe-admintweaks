@@ -520,7 +520,16 @@ input[type="checkbox"].toggle-switch,
     display: none !important;
   }
   li.children {
-    & > a > .text {
+    // Room for a toggle drawn over the right of the group's row: the admin's own .toggle-children
+    // (the SS4/5 menu JS added it inside the link; this block was written for that, 2022) or the
+    // .cms-menu__group-toggle button of xddesigners/silverstripe-grouped-cms-menu. Scoped to rows
+    // that have one since 4.16: symbiote/silverstripe-grouped-cms-menu 5 renders no toggle (it
+    // keeps its own padding-right for its arrow), and the 34px on top truncated a title such as
+    // "Development" at the admin's 180px menu width.
+    // & > a > .text {
+    //   margin-right: 34px;
+    // }
+    &:has(> a .toggle-children, > .cms-menu__group-toggle) > a > .text {
       margin-right: 34px;
     }
     &.current > a:hover,

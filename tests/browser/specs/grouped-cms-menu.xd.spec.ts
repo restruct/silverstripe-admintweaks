@@ -13,6 +13,14 @@ import type { Locator, Page } from '@playwright/test';
 //    group's own row; the collapsed (icon-only) sidebar keeps the admin's column;
 // 4. in the collapsed sidebar the toggle is hidden: it would sit on top of the group's icon there,
 //    and the group's items open on hover anyway.
+//
+// Runs on the ss6-xd variant host only (targets.sh, playwright.config.ts: "*.xd.spec.ts").
+// Two toggle markups are accepted, so a future xd release does not turn this red by itself:
+// - 1.0.0: <i class="fa-sharp fa-regular fa-chevron-down">, drawn by admintweaks' FA 7 Free (1. above);
+// - the pending upstream fix (xddesigners/silverstripe-grouped-cms-menu#1):
+//   <span class="cms-menu__group-toggle-icon font-icon-down-open">, the admin's own icon font, which
+//   the module turns upside down for an open group. admintweaks' chevron rules do not match it; the
+//   glyph must still be a real one from a loaded font, and open must look different from closed.
 
 const GROUP = 'li.cms-menu__group#Menu-Advanced_Config';
 
@@ -27,26 +35,39 @@ async function openMenu(page: Page): Promise<Locator> {
     return group;
 }
 
-/** Computed style of the toggle's chevron (the module draws it as ::before of an <i>). */
+/**
+ * Computed style of the toggle's chevron, drawn as ::before of the toggle's icon element: an <i>
+ * (xd 1.0.0) or span.cms-menu__group-toggle-icon (the pending upstream fix, see the header).
+ * `markup` says which one this host renders.
+ */
 async function chevron(group: Locator) {
-    const i = group.locator(':scope > .cms-menu__group-toggle i');
-    return i.evaluate((el) => {
+    const icon = group.locator(':scope > .cms-menu__group-toggle').locator('i, .cms-menu__group-toggle-icon');
+    await expect(icon, 'one chevron element in the toggle').toHaveCount(1);
+    return icon.evaluate((el) => {
         const before = getComputedStyle(el, '::before');
         const box = el.getBoundingClientRect();
+        // The family the glyph is drawn in, without quotes ("FA 7 Free", "silverstripe")
+        const family = before.fontFamily.split(',')[0].trim().replace(/^"|"$/g, '');
+        const weight = before.fontWeight;
         // The glyph must be in the font, not a fallback box: a canvas measures the same character
-        // in 'FA 7 Free' with a fallback and in that fallback alone. If the font lacked the glyph,
+        // in that font with a fallback and in that fallback alone. If the font lacked the glyph,
         // both would draw the fallback's box and measure the same.
         const ctx = document.createElement('canvas').getContext('2d')!;
         const ch = before.content.replace(/^"|"$/g, '');
-        ctx.font = '900 20px "FA 7 Free", serif';
+        ctx.font = `${weight} 20px "${family}", serif`;
         const inFont = ctx.measureText(ch).width;
-        ctx.font = '900 20px serif';
+        ctx.font = `${weight} 20px serif`;
         const inFallback = ctx.measureText(ch).width;
-        const face = [...document.fonts].find((f) => f.family.replace(/"/g, '') === 'FA 7 Free' && f.weight === '900');
+        const face = [...document.fonts].find(
+            (f) => f.family.replace(/"/g, '') === family && (f.weight === weight || (f.weight === 'normal' && weight === '400')),
+        );
         return {
+            markup: el.tagName === 'I' ? 'fa-i' : 'admin-font-span',
             content: before.content,
             fontFamily: before.fontFamily,
-            fontWeight: before.fontWeight,
+            fontWeight: weight,
+            // The upstream fix turns the icon upside down for an open group instead of swapping the glyph
+            transform: getComputedStyle(el).transform,
             width: box.width,
             height: box.height,
             glyphInFont: inFont !== inFallback,
@@ -86,10 +107,18 @@ test('closed group: the chevron-down glyph is drawn from FA 7 Free', async ({ pa
     // The fixture admin is not in the group, so the group starts closed
     await expect(group).not.toHaveClass(/(^|\s)opened(\s|$)/);
     const c = await chevron(group);
-    expect(c.content, 'chevron-down').toBe('"\uf078"');
-    expect(c.fontFamily).toMatch(/^"?FA 7 Free"?$/);
-    expect(c.fontWeight, 'the solid face: chevrons are solid-only in Font Awesome Free').toBe('900');
-    expect(c.faceStatus, "admintweaks' FA 7 Free solid face is loaded").toBe('loaded');
+    if (c.markup === 'fa-i') {
+        // xd 1.0.0: admintweaks draws the chevron
+        expect(c.content, 'chevron-down').toBe('"\uf078"');
+        expect(c.fontFamily).toMatch(/^"?FA 7 Free"?$/);
+        expect(c.fontWeight, 'the solid face: chevrons are solid-only in Font Awesome Free').toBe('900');
+        expect(c.faceStatus, "admintweaks' FA 7 Free solid face is loaded").toBe('loaded');
+    } else {
+        // The upstream fix: the admin's own icon font draws it
+        expect(c.content, 'a glyph, not an empty ::before').not.toMatch(/^(none|normal|""|)$/);
+        expect(c.fontFamily).toMatch(/^"?silverstripe"?/);
+        expect(c.faceStatus, "the admin's icon font is loaded").toBe('loaded');
+    }
     expect(c.glyphInFont, 'the font has the glyph (not a fallback box)').toBe(true);
     expect(c.width, 'the chevron has a width').toBeGreaterThan(4);
     expect(c.height, 'the chevron has a height').toBeGreaterThan(4);
@@ -97,13 +126,24 @@ test('closed group: the chevron-down glyph is drawn from FA 7 Free', async ({ pa
 
 test('open group: the chevron-up glyph is drawn from FA 7 Free, not an empty box', async ({ page }) => {
     const group = await openMenu(page);
+    const closed = await chevron(group);
     await group.locator(':scope > .cms-menu__group-toggle').click();
     await expect(group).toHaveClass(/(^|\s)opened(\s|$)/);
     const c = await chevron(group);
-    expect(c.content, 'chevron-up').toBe('"\uf077"');
-    expect(c.fontFamily).toMatch(/^"?FA 7 Free"?$/);
-    expect(c.fontWeight).toBe('900');
-    expect(c.faceStatus).toBe('loaded');
+    if (c.markup === 'fa-i') {
+        // xd 1.0.0: admintweaks swaps in chevron-up from FA 7 Free
+        expect(c.content, 'chevron-up').toBe('"\uf077"');
+        expect(c.fontFamily).toMatch(/^"?FA 7 Free"?$/);
+        expect(c.fontWeight).toBe('900');
+        expect(c.faceStatus).toBe('loaded');
+    } else {
+        // The upstream fix: the same glyph, turned upside down (polled: a .15s transition)
+        expect(c.fontFamily).toMatch(/^"?silverstripe"?/);
+        expect(c.faceStatus).toBe('loaded');
+        await expect
+            .poll(async () => (await chevron(group)).transform, { message: 'the open chevron is turned, unlike the closed one' })
+            .not.toBe(closed.transform);
+    }
     expect(c.glyphInFont, 'the font has the glyph (not a fallback box)').toBe(true);
     expect(c.width).toBeGreaterThan(4);
     expect(c.height).toBeGreaterThan(4);

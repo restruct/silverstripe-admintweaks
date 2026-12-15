@@ -1,0 +1,17 @@
+# BROWSER-TEST FIXTURE ONLY - a second symbiote/silverstripe-grouped-cms-menu group, "Development", for
+# the no-truncation check in grouped-cms-menu-symbiote.spec.ts: at the admin's 180px menu width that
+# title was cut off while admintweaks.scss' old "Fixes for grouped CMS menu" block reserved 34px
+# (margin-right) for a toggle symbiote 5 does not render. Two fixture admins as its children (a
+# group needs children to render). Copied to app/_config/browser-fixtures/ by the runner.
+---
+Name: atb-groupedcmsmenu-symbiote
+Only:
+  moduleexists: 'symbiote/silverstripe-grouped-cms-menu'
+---
+SilverStripe\Admin\LeftAndMain:
+  menu_groups:
+    Development:
+      icon: 'font-icon-code'
+      children:
+        - Restruct-AtBrowser-AtBParentAdmin
+        - Restruct-AtBrowser-AtBEditableAdmin
