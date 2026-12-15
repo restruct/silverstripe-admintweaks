@@ -23,4 +23,6 @@ SS6_SRC_REF=""
 # htmleditor-tinymce: recipe-cms 6 has no HTML editor without it (minimal-editor.spec.ts, #116).
 # gridfieldextensions: GridFieldEditableColumns in fixtures/AtBEditableAdmin.php (editable-gridfield.spec.ts, #114)
 # and fixtures/AtBParentRecord.php (editable-gridfield-save.spec.ts).
-SS6_EXTRA_REQUIRE="silverstripe/lumberjack:^4 silverstripe/htmleditor-tinymce:^1 symbiote/silverstripe-gridfieldextensions:^5"
+# grouped-cms-menu: the "Advanced Config" group and its CSS fixes (grouped-cms-menu.spec.ts, #167),
+# with its Font Awesome CDN stylesheet off (fixtures/_config/groupedcmsmenu.yml).
+SS6_EXTRA_REQUIRE="silverstripe/lumberjack:^4 silverstripe/htmleditor-tinymce:^1 symbiote/silverstripe-gridfieldextensions:^5 xddesigners/silverstripe-grouped-cms-menu:^1"

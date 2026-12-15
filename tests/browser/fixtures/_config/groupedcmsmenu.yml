@@ -1,0 +1,11 @@
+# BROWSER-TEST FIXTURE ONLY - xddesigners/silverstripe-grouped-cms-menu with its Font Awesome CDN
+# stylesheet off, as sites set it to keep that CDN off every CMS page (grouped-cms-menu.spec.ts, #167).
+# The group toggle chevron must then come from admintweaks' own Font Awesome font.
+# Copied to app/_config/browser-fixtures/ by the runner.
+---
+Name: atb-groupedcmsmenu
+Only:
+  moduleexists: 'xddesigners/silverstripe-grouped-cms-menu'
+---
+XD\GroupedCmsMenu\Extensions\GroupedCmsMenuExtension:
+  fontawesome_css: null

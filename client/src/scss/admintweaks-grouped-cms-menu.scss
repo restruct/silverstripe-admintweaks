@@ -1,0 +1,61 @@
+// Fixes for xddesigners/silverstripe-grouped-cms-menu (1.0.0) in the CMS menu (#167).
+//
+// A stylesheet of its own, required only while that module is installed (_config/admin.yml,
+// fragment admintweaks-grouped-cms-menu-css, `Only: moduleexists`), so a site without it loads
+// nothing extra. That fragment loads it after the module's own cms-menu.css.
+//
+// Every selector is the module's own markup (its LeftAndMain_MenuList.ss override), so nothing
+// here can touch the admin's plain menu either.
+
+// 1. The group toggle chevron, drawn from admintweaks' bundled Font Awesome 7 Free.
+// The module renders the toggle as <i class="fa-sharp fa-regular fa-chevron-down"> and swaps in
+// `content: "\f077" !important` when the group is open, relying on Font Awesome from its own CDN
+// stylesheet (GroupedCmsMenuExtension.fontawesome_css). Sites that set that to null (to keep the
+// CDN off every CMS page) got no glyph on a closed group (an invisible 44x44 click target) and an
+// empty box on an open one (\f077 in the body font). The 'FA 7 Free' faces (400 and 900) are
+// declared in admintweaks.scss, which is loaded on every CMS screen; chevrons are solid-only in
+// Font Awesome Free, so the 900 face. With the module's CDN stylesheet on, this wins as well, so
+// the chevron looks the same either way.
+.cms-menu__list .cms-menu__group-toggle i::before {
+  font-family: 'FA 7 Free' !important;
+  font-weight: 900 !important;
+  font-style: normal;
+  line-height: 1;
+  // chevron-down
+  content: "\f078" !important;
+}
+
+// The extra `li.` is needed: the module's own open-state rule is `!important` too, with the same
+// specificity, so without it the cascade order alone would decide.
+.cms-menu__list li.cms-menu__group.opened > .cms-menu__group-toggle i::before {
+  // chevron-up
+  content: "\f077" !important;
+}
+
+// 2. The toggle is as tall as an admin menu row (16px + 20px line + 16px), not the module's 44px,
+// so the chevron's centre lines up with the group title's (first line).
+.cms-menu__list li.cms-menu__group > .cms-menu__group-toggle {
+  height: 52px;
+}
+
+// 3. Group items: indent the icon along with the text, both by 24px against the group's own row,
+// in the expanded sidebar only. The module indents the text (padding-left: 3.2rem) but not the
+// icon, which the admin positions absolutely at left: 13px. An open group's rows get the admin's
+// `li.opened a { padding-left: 5px }`, so 5 + 24 = 29px and 13 + 24 = 37px.
+// The collapsed (icon-only) sidebar pops the items out on hover in the admin's own column: left
+// as it is.
+.cms-menu:not(.collapsed) .cms-menu__list .cms-menu__group-items li a {
+  padding-left: 29px;
+
+  .menu__icon {
+    left: 37px;
+  }
+}
+
+// 4. No toggle in the collapsed sidebar. In the 60px column the module's toggle (absolute, right: 0,
+// 44px wide) sits on top of the group's icon, so a visible chevron would cover it; and there the
+// items open on hover (the module's own rule), so the toggle has nothing to do. Hidden, a click on
+// the group's icon follows its link again, as every other menu icon does.
+.cms-menu.collapsed .cms-menu__list .cms-menu__group-toggle {
+  display: none;
+}

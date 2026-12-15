@@ -41,6 +41,9 @@ const parts = [
             // SVG page icons, a file of their own so LeftAndMain.page_icons: false can leave them out
             // (required by LeftAndMainExtension)
             'admintweaks-page-icons': 'client/src/scss/admintweaks-page-icons.scss',
+            // Fixes for xddesigners/silverstripe-grouped-cms-menu, a file of its own so only sites with
+            // that module load it (_config/admin.yml, `Only: moduleexists`, #167)
+            'admintweaks-grouped-cms-menu': 'client/src/scss/admintweaks-grouped-cms-menu.scss',
             // Required by MultivalueSortField itself
             'multivaluesortfield': 'client/src/scss/multivaluesortfield.scss',
             // (Bootstrap Icons are not built here: LeftAndMainExtension loads them from a CDN,

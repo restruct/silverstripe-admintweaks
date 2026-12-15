@@ -66,3 +66,19 @@ SilverStripe\Admin\LeftAndMain:
         - Restruct-Silverstripe-BlockBase-Admin-BlockAdmin
         - SilverStripe-VersionedAdmin-ArchiveAdmin
         - Symbiote-QueuedJobs-Controllers-QueuedJobsAdmin
+
+# CSS fixes for that module's menu markup (#167): the group toggle chevron from admintweaks' own
+# Font Awesome 7 Free (so it shows with the module's fontawesome_css: null), the toggle as tall as a
+# menu row, the group items' icon indented with their text in the expanded sidebar, and no toggle
+# in the collapsed sidebar (it would cover the group's icon there).
+# A stylesheet of its own, so a site without the module loads nothing extra. After the module's own
+# fragment, so this list entry lands after its cms-menu.css (its open-state rule is !important too).
+---
+Name: admintweaks-grouped-cms-menu-css
+After: '#xddesigners-grouped-cms-menu'
+Only:
+  moduleexists: 'xddesigners/silverstripe-grouped-cms-menu'
+---
+SilverStripe\Admin\LeftAndMain:
+  extra_requirements_css:
+    - 'restruct/silverstripe-admintweaks:client/dist/css/admintweaks-grouped-cms-menu.css'
