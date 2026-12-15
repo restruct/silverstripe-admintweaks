@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.16.2 (2026-12-16)
+
+### Changed
+
+- With `symbiote/silverstripe-grouped-cms-menu`, the items of an open group are a shade darker than
+  the menu (`#dde7ed` on `#e9f0f4`; hover/current `#cfdde6`), so the nesting shows without extra
+  indent costing menu width.
+
 ## 4.16.1 (2026-12-15)
 
 ### Changed
