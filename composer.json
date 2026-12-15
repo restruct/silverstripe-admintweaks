@@ -34,7 +34,8 @@
   "suggest": {
     "restruct/silverstripe-login-branding": "Reduce Silverstripe branding of the admin login and make it easily configurable",
     "restruct/silverstripe-favicons": "Generates favicon, touch icon and web manifest variants from one PNG (falls back to the admintweaks FavIcon)",
-    "xddesigners/silverstripe-grouped-cms-menu": "Groups the configuration sections under \"Advanced Config\" in the CMS menu (Silverstripe 6)",
+    "symbiote/silverstripe-grouped-cms-menu": "Groups the configuration sections under \"Advanced Config\" in the CMS menu (recommended; Silverstripe 4, 5 and 6)",
+    "xddesigners/silverstripe-grouped-cms-menu": "Alternative CMS menu grouping for Silverstripe 6; admintweaks configures its \"Advanced Config\" group too",
     "silverstripe/htmleditor-tinymce": "The TinyMCE HTML editor (separate from framework since Silverstripe 6); needed for the minimal editor config",
     "wedevelopnl/silverstripe-webp-images": "WEBP image support (output resized jpeg/png images as webp, GD with WEBP required; no Silverstripe 6 release yet as of 2026-10)",
     "axllent/silverstripe-cms-tweaks": "Some complemental tweaks by Axllent",

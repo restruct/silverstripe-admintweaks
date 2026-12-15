@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.16.1 (2026-12-15)
+
+### Changed
+
+- `composer.json` now suggests `symbiote/silverstripe-grouped-cms-menu` (recommended) next to
+  `xddesigners/silverstripe-grouped-cms-menu` (alternative); before, only the latter was suggested.
+
 ## 4.16.0 (2026-12-15)
 
 ### Added
