@@ -41,10 +41,14 @@
 // 3. Sub items on the admin's menu background (the module's #f5fcff is lighter than the menu) with
 // the module's own hover/current tone. Not transparent: the collapsed sidebar's flyout uses the
 // same variable and floats over the content area, which would show through it.
+// mic 2026-12-15 (4.16.2): a shade darker than the menu, so an open group's items read as nested
+// without spending width on extra indent; the hover/current tone moves down with it.
 #cms-menu {
   // the admin's menu background, rgb(233, 240, 244)
-  --grouped-menu-sub-bg: #e9f0f4;
-  --grouped-menu-sub-active-bg: #d8e4eb;
+  // --grouped-menu-sub-bg: #e9f0f4;
+  // --grouped-menu-sub-active-bg: #d8e4eb;
+  --grouped-menu-sub-bg: #dde7ed;
+  --grouped-menu-sub-active-bg: #cfdde6;
 }
 
 // 4. Collapsed sidebar: the open (current) group's items are not drawn inline in the 60px column,

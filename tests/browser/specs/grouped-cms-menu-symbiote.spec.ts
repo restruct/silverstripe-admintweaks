@@ -95,7 +95,11 @@ test('desktop: the admin menu width (180px) and no separator lines', async ({ pa
     const subBg = await sub.evaluate((li) => getComputedStyle(li).backgroundColor);
     const menuBg = await menu.evaluate((m) => getComputedStyle(m).backgroundColor);
     expect(subBg).not.toBe('rgb(245, 252, 255)');
-    expect(subBg, 'sub items on the admin menu background').toBe(menuBg);
+    // expect(subBg, 'sub items on the admin menu background').toBe(menuBg);
+    // mic 2026-12-15: an open group's items get a slightly darker shade than the menu (#dde7ed on
+    // #e9f0f4), so the nesting shows without spending width on extra indent
+    expect(subBg, 'sub items a shade darker than the menu').toBe('rgb(221, 231, 237)');
+    expect(subBg).not.toBe(menuBg);
     await menu.screenshot({ path: testInfo.outputPath('symbiote-desktop-expanded.png') });
 });
 
