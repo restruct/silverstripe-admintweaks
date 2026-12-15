@@ -41,8 +41,69 @@ SilverStripe\Admin\ModelAdmin:
 #      hide_rarely_used_menu_sections: true
 
 
-# Same 'Advanced Config' group for CMS 6, where symbiote/silverstripe-grouped-cms-menu has no release
-# (#157): xddesigners/silverstripe-grouped-cms-menu reads the same LeftAndMain.menu_groups key, but takes
+# Group the configuration sections under 'Advanced Config' in the CMS menu, with
+# symbiote/silverstripe-grouped-cms-menu (5.x for CMS 6, the recommended module since admintweaks 4.16;
+# see: https://github.com/symbiote/silverstripe-grouped-cms-menu). Up to 4.15 this branch had only the
+# xd fragment below, because symbiote had no CMS 6 release then (#157); 5.0.0 (2026-12-07) has one.
+# The v3 branch (CMS 4/5) keeps this group as fragment 'admintweaks-menugroups'.
+# symbiote's shape: 'children' (not 'items'; a group with only 'items' makes symbiote 5 throw
+# `Undefined array key "children"` on every CMS page), 'icon' (a CSS class, used as-is).
+---
+Name: admintweaks-menugroups-symbiote
+Only:
+  moduleexists: 'symbiote/silverstripe-grouped-cms-menu'
+---
+SilverStripe\Admin\LeftAndMain:
+  menu_groups:
+    Advanced Config:
+      # admin's own icon font (symbiote 5 uses the class as-is; 3.x/4.x took 'cog')
+      icon: 'font-icon-cog'
+      # Groups sort by priority, higher first; ungrouped items use their menu_priority (-1 when unset).
+      # -10 keeps the group at the bottom of the menu, as in the xd fragment below.
+      priority: -10
+      children:
+        - SilverStripe-SiteConfig-SiteConfigLeftAndMain
+        - SilverStripe-Subsites-Admin-SubsiteAdmin
+        - SilverStripe-RedirectedURLs-Admin-RedirectedURLAdmin
+        - Restruct-Silverstripe-BlockBase-Admin-BlockAdmin
+        - SilverStripe-VersionedAdmin-ArchiveAdmin
+        - Symbiote-QueuedJobs-Controllers-QueuedJobsAdmin
+
+# symbiote orders a group's items by their menu_priority (higher first), not by the order of 'children'
+# above, so the order inside the group is set here (the same values as on the v3 branch). Only with the
+# module installed: without it these sections keep core's places in the plain menu.
+SilverStripe\SiteConfig\SiteConfigLeftAndMain:
+  menu_priority: -1
+Restruct\Silverstripe\BlockBase\Admin\BlockAdmin:
+  menu_priority: -2
+SilverStripe\VersionedAdmin\ArchiveAdmin:
+  menu_priority: -3
+SilverStripe\RedirectedURLs\Admin\RedirectedURLAdmin:
+  menu_priority: -4
+SilverStripe\Subsites\Admin\SubsiteAdmin:
+  menu_priority: -5
+Symbiote\QueuedJobs\Controllers\QueuedJobsAdmin:
+  menu_priority: -6
+
+# Stylesheet that undoes symbiote's own menu width and colours (forced 220px, also on a phone; separator
+# lines; a lighter sub-item background; the current group drawn inline in the collapsed sidebar), so the
+# menu stays the admin's. A file of its own, so a site without the module loads nothing extra. After the
+# module's own fragment, so this list entry lands after its GroupedCmsMenu.css (the rules also win by
+# specificity, see client/src/scss/admintweaks-grouped-cms-menu-symbiote.scss).
+---
+Name: admintweaks-grouped-cms-menu-symbiote-css
+After: '#grouped-cms-menu'
+Only:
+  moduleexists: 'symbiote/silverstripe-grouped-cms-menu'
+---
+SilverStripe\Admin\LeftAndMain:
+  extra_requirements_css:
+    - 'restruct/silverstripe-admintweaks:client/dist/css/admintweaks-grouped-cms-menu-symbiote.css'
+
+# Same 'Advanced Config' group for xddesigners/silverstripe-grouped-cms-menu, still supported (#157);
+# a site installs one of the two modules, never both (both replace the CMS menu template).
+# (Up to 4.15: "for CMS 6, where symbiote/silverstripe-grouped-cms-menu has no release"; it has since 5.0.0.)
+# That module reads the same LeftAndMain.menu_groups key, but takes
 # 'items' instead of 'children' and 'icon_class' instead of 'icon'.
 # No menu_priority block here: that module sorts a group's items by config order and places the group by
 # its own 'priority', so the symbiote fragment's native priorities would have no effect on the grouped items.

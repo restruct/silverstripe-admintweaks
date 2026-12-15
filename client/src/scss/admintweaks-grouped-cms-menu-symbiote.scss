@@ -1,0 +1,55 @@
+// symbiote/silverstripe-grouped-cms-menu 5 in the CMS menu: keep its grouping, accordion, flyout
+// and keyboard handling, undo its opinionated width and colours so the menu looks like the admin's
+// own (and like a site without grouping).
+//
+// A stylesheet of its own, required only while that module is installed (_config/admin.yml,
+// fragment admintweaks-grouped-cms-menu-symbiote-css, `Only: moduleexists`), so a site without it
+// loads nothing extra. That fragment loads it after the module's GroupedCmsMenu.css, but every rule
+// here also outranks the module's by specificity (#cms-menu), so the order is not what decides.
+//
+// The fixes for xddesigners/silverstripe-grouped-cms-menu are a separate file
+// (admintweaks-grouped-cms-menu.scss): the two modules render different markup.
+
+// 1. Width. The module sets `.cms-menu { width: 220px !important }`, which widens the desktop menu
+// (admin: 180px) and also beats the admin's mobile rule (calc(100% - 59px)), so on a phone the menu
+// no longer leaves the strip to close it. Back to the admin's own values; :not(.collapsed) leaves
+// the admin's collapsed column (`.cms-menu.collapsed { width: 60px !important }`) alone.
+@media (min-width: 768px) {
+  #cms-menu.cms-menu:not(.collapsed) {
+    // the admin's expanded width (180px at its 13px root size)
+    width: 13.8465rem !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  #cms-menu.cms-menu {
+    width: calc(100% - 59px) !important;
+  }
+}
+
+// 2. No separator lines between the rows: the module gives the list a background and every row a
+// 1px top margin, so that background shows through as lines.
+#cms-menu .cms-menu__list {
+  background: transparent;
+  padding-bottom: 0;
+
+  > li {
+    margin-top: 0;
+  }
+}
+
+// 3. Sub items on the admin's menu background (the module's #f5fcff is lighter than the menu) with
+// the module's own hover/current tone. Not transparent: the collapsed sidebar's flyout uses the
+// same variable and floats over the content area, which would show through it.
+#cms-menu {
+  // the admin's menu background, rgb(233, 240, 244)
+  --grouped-menu-sub-bg: #e9f0f4;
+  --grouped-menu-sub-active-bg: #d8e4eb;
+}
+
+// 4. Collapsed sidebar: the open (current) group's items are not drawn inline in the 60px column,
+// squashed under its icon (the module shows `li.opened ul.group` in either state); they are reached
+// through the module's flyout, which a click on the group opens.
+#cms-menu.collapsed .cms-menu__list li.opened:not(.flyout) > ul.group {
+  display: none;
+}
