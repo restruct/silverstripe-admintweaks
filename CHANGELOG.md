@@ -1,5 +1,40 @@
 # Changelog
 
+## 4.16.0 (2026-12-15)
+
+### Added
+
+- **First-class support for `symbiote/silverstripe-grouped-cms-menu` 5 (Silverstripe 6), now the
+  recommended menu grouping module.** With it installed:
+  - the "Advanced Config" group is configured in that module's shape (fragment
+    `admintweaks-menugroups-symbiote`: `children`, `icon: 'font-icon-cog'`, `priority: -10`), with
+    `menu_priority` on its sections for their order inside the group (the module orders by
+    `menu_priority`, not by YAML order). Before, admintweaks configured the group only for the xd
+    module, so with symbiote's it did not appear;
+  - a stylesheet of its own (`client/dist/css/admintweaks-grouped-cms-menu-symbiote.css`, after the
+    module's) undoes the module's look: the menu is the admin's 180px again instead of a forced
+    220px, a phone gets the admin's `calc(100% - 59px)` again (the module's `!important` width beat
+    it), no separator lines between the rows, a group's items on the admin's menu background, and
+    the collapsed sidebar no longer draws the current group inline, squashed in the 60px column.
+
+  Migrating a site from `xddesigners/silverstripe-grouped-cms-menu`: see
+  [Menu grouping](README.md#migrating-from-xddesignerssilverstripe-grouped-cms-menu) in the README.
+  A group left in the xd shape (`items` without `children`) makes the whole CMS fail with a 500
+  under symbiote's module.
+
+### Fixed
+
+- **Group titles of symbiote's grouped menu were truncated** (e.g. "Development" at the 180px menu
+  width). The old "Fixes for grouped CMS menu" block in `admintweaks.scss` reserved 34px on every
+  group title for a toggle; it now does so only where a toggle is rendered (the SS4/5 admin's
+  `.toggle-children` and the xd module's `.cms-menu__group-toggle`).
+
+### Changed
+
+- `xddesigners/silverstripe-grouped-cms-menu` stays supported (its group fragment and CSS fixes are
+  unchanged). Its browser tests now run on a separate SS6 host, and also accept the toggle markup of
+  that module's pending fix (a `font-icon-down-open` span instead of the Font Awesome `<i>`).
+
 ## 4.15.0 (2026-12-15)
 
 ### Added

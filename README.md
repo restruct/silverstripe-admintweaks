@@ -205,13 +205,82 @@ The CDN URL and icon-only buttons: [Icons](docs/icons.md#bootstrap-icon-classes)
 
 With a grouped-menu module installed, the configuration sections (Settings, Archive, Redirects,
 Subsites, Queued Jobs and restruct/silverstripe-blockbase's blocks admin, those that are installed)
-are grouped under "Advanced Config" in the menu. Nothing to configure.
+are grouped under "Advanced Config" in the menu (label "Advanced", translated through
+`GroupedCmsMenuLabel.Advanced_Config`), at the bottom of the menu. Nothing to configure.
 
-The module is `xddesigners/silverstripe-grouped-cms-menu`. The group needs two or more of those
-sections installed to show as a group. That module also removes the Help menu item and loads Font
-Awesome from a CDN by default; both are its own settings, see its README.
+The recommended module is `symbiote/silverstripe-grouped-cms-menu` (5.x for Silverstripe 6, since
+admintweaks 4.16). `xddesigners/silverstripe-grouped-cms-menu` keeps working (see below), but new
+sites use symbiote's. Install one of them, never both: both replace the CMS menu template.
 
-With that module installed, admintweaks also loads a small stylesheet of its own for its menu
+The group needs two or more of those sections installed to show as a group.
+
+#### symbiote/silverstripe-grouped-cms-menu
+
+admintweaks configures the group in that module's shape (`children`, `icon`, `priority`) and gives
+its sections a `menu_priority` (Settings, blocks, Archive, Redirects, Subsites, Queued Jobs), because
+the module orders a group's items by `menu_priority`, not by their order in the YAML.
+
+It also loads a stylesheet that undoes the module's own look, so the menu stays the admin's
+(`client/dist/css/admintweaks-grouped-cms-menu-symbiote.css`, only with the module installed):
+
+- the admin's menu width: 180px on desktop and `calc(100% - 59px)` on a phone (the module forces
+  220px with `!important` everywhere, also on a phone);
+- no separator lines between the menu rows, and a group's items on the admin's menu background;
+- in the collapsed sidebar the current group's items are not drawn squashed in the 60px column;
+  a click on a group opens the module's flyout, which stays opaque.
+
+The module's accordion, flyout and keyboard handling (Enter and Space toggle a group,
+`aria-expanded`) are left as they are.
+
+Your own groups use the same shape:
+
+```yaml
+SilverStripe\Admin\LeftAndMain:
+  menu_groups:
+    Content:
+      icon: 'font-icon-p-articles'   # a CSS class, used as-is
+      priority: 5                     # the group's place in the menu, higher first
+      children:
+        - My-App-Admin-NewsAdmin      # menu codes: the class with \ replaced by -
+        - My-App-Admin-EventsAdmin
+# The order inside a group is the sections' own menu_priority (higher first):
+My\App\Admin\NewsAdmin:
+  menu_priority: 2
+My\App\Admin\EventsAdmin:
+  menu_priority: 1
+```
+
+Group labels translate through `GroupedCmsMenuLabel.<Code>`, the code being the group name with
+spaces as underscores (`GroupedCmsMenuLabel.Advanced_Config`). The module also has
+`menu_groups_alphabetical_sorting: true` (on `LeftAndMain`) to sort every group's items by title.
+
+#### Migrating from xddesigners/silverstripe-grouped-cms-menu
+
+1. `composer remove xddesigners/silverstripe-grouped-cms-menu` and
+   `composer require symbiote/silverstripe-grouped-cms-menu:^5`.
+2. In your own `menu_groups` config, rename each group's `items:` to `children:` and `icon_class:`
+   to `icon:`. Then search for leftovers in every config file that sets `menu_groups` (the
+   project and any module of your own):
+   `grep -rl menu_groups app/_config/ | xargs grep -n 'items:\|icon_class:'` must print nothing.
+   **A group left in the xd shape (`items` without `children`) makes every CMS page fail with a
+   500** (`Undefined array key "children"`), so do not skip this step.
+3. Order: symbiote ignores the order of `children` in the YAML. Give each grouped section a
+   `menu_priority` (higher first) where the order matters; a group's own place stays `priority`.
+4. Labels: move translations from `XD\GroupedCmsMenu\Group.<Code>` to `GroupedCmsMenuLabel.<Code>`
+   in your `lang/*.yml`.
+5. Drop all `XD\GroupedCmsMenu\...` config, such as `fontawesome_css: null` and any project CSS
+   for `.cms-menu__group-toggle` (that markup is gone).
+6. `?flush=1` (or `sake db:build --flush`) and open the CMS: the groups are there, the menu is
+   180px wide.
+
+Projects that used `After: '#admintweaks-menugroups-xd'` to override admintweaks' group point that
+at `'#admintweaks-menugroups-symbiote'` now. (On the v3 branch, Silverstripe 4/5, the symbiote
+fragment is called `admintweaks-menugroups`.)
+
+#### xddesigners/silverstripe-grouped-cms-menu
+
+Still supported: admintweaks configures the same group in that module's shape (`items`,
+`icon_class`) and loads its own fixes for that module's menu
 (`client/dist/css/admintweaks-grouped-cms-menu.css`; without the module it is not loaded):
 
 - the group toggle chevron is drawn from admintweaks' bundled Font Awesome 7 Free, so it shows
@@ -222,7 +291,8 @@ With that module installed, admintweaks also loads a small stylesheet of its own
 - in the collapsed sidebar the toggle is hidden: it would cover the group's icon there, and the
   items open on hover.
 
-So keeping that module's Font Awesome CDN stylesheet off is safe:
+That module also removes the Help menu item and loads Font Awesome from a CDN by default; both are
+its own settings, see its README. Keeping that CDN stylesheet off is safe for the group toggle:
 
 ```yaml
 XD\GroupedCmsMenu\Extensions\GroupedCmsMenuExtension:
@@ -231,8 +301,7 @@ XD\GroupedCmsMenu\Extensions\GroupedCmsMenuExtension:
 
 (Unless a menu item of yours uses a Font Awesome icon class of its own.)
 
-On Silverstripe 4/5 (the v3 branch) the same group works with `symbiote/silverstripe-grouped-cms-menu`
-instead, which has no Silverstripe 6 release (2026-11).
+On Silverstripe 4/5 (the v3 branch) the same group works with `symbiote/silverstripe-grouped-cms-menu` 4.x.
 
 ### Smaller fixes
 
@@ -615,7 +684,7 @@ SilverStripe\Core\Injector\Injector:
 
 | Module | What happens |
 |--------|--------------|
-| `xddesigners/silverstripe-grouped-cms-menu` | Admin sections grouped under "Advanced Config" |
+| `symbiote/silverstripe-grouped-cms-menu` (recommended) or `xddesigners/silverstripe-grouped-cms-menu` | Admin sections grouped under "Advanced Config"; the menu keeps the admin's width and colours ([Menu grouping](#menu-grouping)) |
 | `symbiote/silverstripe-queuedjobs` | Job context in error mails; report recipient from env |
 | `wilr/silverstripe-googlesitemaps` | Sitemap enabled: 1000 objects per sitemap, Google and Bing notification on, honours `ShowInSearch` |
 | `silverstripe/mimevalidator` | MIME upload validation active |
@@ -659,6 +728,7 @@ yarn watch    # as dev, rebuilding on every change
 
 `build-assets.mjs` holds the build configuration. The output names (`client/dist/css/admintweaks.css`,
 `client/dist/css/admintweaks-page-icons.css`, `client/dist/css/admintweaks-grouped-cms-menu.css`,
+`client/dist/css/admintweaks-grouped-cms-menu-symbiote.css`,
 `client/dist/css/multivaluesortfield.css`,
 `client/dist/js/admintweaks.js`, and the FontAwesome webfonts in `client/dist/fonts/`) are fixed,
 because the YAML config and the PHP load them by path. Commit `client/src` and `client/dist`
