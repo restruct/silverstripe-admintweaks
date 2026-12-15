@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.15.0 (2026-12-15)
+
+### Added
+
+- **CSS fixes for the `xddesigners/silverstripe-grouped-cms-menu` menu** (#167). With that module
+  installed (1.0.0), admintweaks now loads `client/dist/css/admintweaks-grouped-cms-menu.css` in
+  the CMS (a config fragment with `Only: moduleexists`, so a site without the module loads nothing
+  extra):
+  - the group toggle chevron is drawn from admintweaks' bundled Font Awesome 7 Free (solid), so it
+    shows when the module's `fontawesome_css` is `null`: a closed group had no arrow (an invisible
+    click target) and an open one an empty box;
+  - the toggle is 52px tall, as a menu row, instead of 44px, so the chevron lines up with the title;
+  - in the expanded sidebar a group's items indent their icon by 24px along with their text (the
+    module indented only the text); the collapsed sidebar keeps the admin's column;
+  - in the collapsed sidebar the toggle is hidden: with a visible chevron it covered the group's
+    icon there, and the items open on hover.
+
+  Sites that carry their own copies of these rules (a project `cms.css` or similar, Font Awesome or
+  Bootstrap Icons chevrons for `.cms-menu__group-toggle`, the 52px toggle height, the group item
+  indent) can drop them after updating. Keeping the module's Font Awesome CDN stylesheet off
+  (`fontawesome_css: null`) is now safe for the group toggle.
+
 ## 4.14.1 (2026-12-13)
 
 ### Fixed

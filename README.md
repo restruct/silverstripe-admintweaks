@@ -211,6 +211,26 @@ The module is `xddesigners/silverstripe-grouped-cms-menu`. The group needs two o
 sections installed to show as a group. That module also removes the Help menu item and loads Font
 Awesome from a CDN by default; both are its own settings, see its README.
 
+With that module installed, admintweaks also loads a small stylesheet of its own for its menu
+(`client/dist/css/admintweaks-grouped-cms-menu.css`; without the module it is not loaded):
+
+- the group toggle chevron is drawn from admintweaks' bundled Font Awesome 7 Free, so it shows
+  even with the module's `fontawesome_css: null` (without it a closed group had no arrow and an
+  open one an empty box);
+- the toggle is as tall as a menu row (52px), so the chevron lines up with the group title;
+- in the expanded sidebar a group's items indent their icon along with their text (24px);
+- in the collapsed sidebar the toggle is hidden: it would cover the group's icon there, and the
+  items open on hover.
+
+So keeping that module's Font Awesome CDN stylesheet off is safe:
+
+```yaml
+XD\GroupedCmsMenu\Extensions\GroupedCmsMenuExtension:
+  fontawesome_css: null
+```
+
+(Unless a menu item of yours uses a Font Awesome icon class of its own.)
+
 On Silverstripe 4/5 (the v3 branch) the same group works with `symbiote/silverstripe-grouped-cms-menu`
 instead, which has no Silverstripe 6 release (2026-11).
 
@@ -638,7 +658,8 @@ yarn watch    # as dev, rebuilding on every change
 ```
 
 `build-assets.mjs` holds the build configuration. The output names (`client/dist/css/admintweaks.css`,
-`client/dist/css/admintweaks-page-icons.css`, `client/dist/css/multivaluesortfield.css`,
+`client/dist/css/admintweaks-page-icons.css`, `client/dist/css/admintweaks-grouped-cms-menu.css`,
+`client/dist/css/multivaluesortfield.css`,
 `client/dist/js/admintweaks.js`, and the FontAwesome webfonts in `client/dist/fonts/`) are fixed,
 because the YAML config and the PHP load them by path. Commit `client/src` and `client/dist`
 together, built with `yarn build`.
